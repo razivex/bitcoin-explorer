@@ -208,6 +208,7 @@ function applyLightningChannelData(data, { silent = false } = {}) {
   }
 
   AppDom.lnChannelResultEl.classList.add("show");
+  if (typeof updateFavoriteMenus === "function") updateFavoriteMenus();
 }
 
 /**
@@ -350,6 +351,7 @@ function applyLightningInvoiceData(data, { silent = false } = {}) {
   }
 
   AppDom.lnInvoiceResultEl?.classList.add("show");
+  if (typeof updateFavoriteMenus === "function") updateFavoriteMenus();
 }
 
 function applyLightningAddressData(data, { silent = false } = {}) {
@@ -384,6 +386,7 @@ function applyLightningAddressData(data, { silent = false } = {}) {
 
   AppDom.lnAddressResultEl.classList.add("show");
   scheduleLnAddressTitleFit();
+  if (typeof updateFavoriteMenus === "function") updateFavoriteMenus();
 }
 
 function setTruncatableField(el, fullValue) {

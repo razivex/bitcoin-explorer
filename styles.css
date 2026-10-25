@@ -1169,7 +1169,7 @@ button:disabled {
 
 .tx-result,
 #lnChannelResult {
-  padding: 18px;
+  padding: 18px 48px 18px 18px;
 }
 
 .tx-back-btn {
@@ -1276,6 +1276,22 @@ button:disabled {
   height: 16px;
   fill: currentColor;
   flex-shrink: 0;
+}
+
+.action-menu__icon.action-menu__icon--star {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.action-menu__option.is-favorite .action-menu__icon.action-menu__icon--star {
+  fill: #f7931a;
+  stroke: #f7931a;
+}
+
+.action-menu__label[hidden] {
+  display: none !important;
 }
 
 .action-menu__label {

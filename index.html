@@ -102,6 +102,42 @@
     <div id="error" class="error"></div>
 
     <section id="txResult" class="result tx-result" aria-live="polite">
+      <div class="action-menu">
+        <button
+          id="txActionMenuBtn"
+          class="action-menu__btn"
+          type="button"
+          data-i18n="actionMenuLabel"
+          data-i18n-attr="aria-label"
+          aria-label="More actions"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          title="More actions"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.8"/>
+            <circle cx="12" cy="12" r="1.8"/>
+            <circle cx="12" cy="19" r="1.8"/>
+          </svg>
+        </button>
+        <ul id="txActionMenu" class="action-menu__dropdown" role="menu" hidden>
+          <li role="none">
+            <button
+              id="txActionFavoriteBtn"
+              class="action-menu__option"
+              type="button"
+              role="menuitem"
+              aria-label="Mark as Favorite"
+            >
+              <svg class="action-menu__icon action-menu__icon--star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+              </svg>
+              <span class="action-menu__label" data-favorite-label="off" data-i18n="actionMenuFavorite">Mark as Favorite</span>
+              <span class="action-menu__label" data-favorite-label="on" data-i18n="actionMenuUnfavorite" hidden>Unmark as favorite</span>
+            </button>
+          </li>
+        </ul>
+      </div>
       <div class="balance-btc" id="txValueBtc">0.00000000 BTC</div>
       <div class="balance-unconfirmed" id="txStatusSub"></div>
       <div class="meta" id="txMeta">
@@ -164,6 +200,21 @@
           </svg>
         </button>
         <ul id="actionMenu" class="action-menu__dropdown" role="menu" hidden>
+          <li role="none">
+            <button
+              id="actionFavoriteBtn"
+              class="action-menu__option"
+              type="button"
+              role="menuitem"
+              aria-label="Mark as Favorite"
+            >
+              <svg class="action-menu__icon action-menu__icon--star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+              </svg>
+              <span class="action-menu__label" data-favorite-label="off" data-i18n="actionMenuFavorite">Mark as Favorite</span>
+              <span class="action-menu__label" data-favorite-label="on" data-i18n="actionMenuUnfavorite" hidden>Unmark as favorite</span>
+            </button>
+          </li>
           <li role="none">
             <button
               id="actionQrBtn"
@@ -262,6 +313,21 @@
         <ul id="lnActionMenu" class="action-menu__dropdown" role="menu" hidden>
           <li role="none">
             <button
+              id="lnActionFavoriteBtn"
+              class="action-menu__option"
+              type="button"
+              role="menuitem"
+              aria-label="Mark as Favorite"
+            >
+              <svg class="action-menu__icon action-menu__icon--star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+              </svg>
+              <span class="action-menu__label" data-favorite-label="off" data-i18n="actionMenuFavorite">Mark as Favorite</span>
+              <span class="action-menu__label" data-favorite-label="on" data-i18n="actionMenuUnfavorite" hidden>Unmark as favorite</span>
+            </button>
+          </li>
+          <li role="none">
+            <button
               id="lnActionQrBtn"
               class="action-menu__option"
               type="button"
@@ -325,6 +391,42 @@
     </section>
 
     <section id="lnChannelResult" class="result ln-result" aria-live="polite">
+      <div class="action-menu">
+        <button
+          id="lnChannelActionMenuBtn"
+          class="action-menu__btn"
+          type="button"
+          data-i18n="actionMenuLabel"
+          data-i18n-attr="aria-label"
+          aria-label="More actions"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          title="More actions"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.8"/>
+            <circle cx="12" cy="12" r="1.8"/>
+            <circle cx="12" cy="19" r="1.8"/>
+          </svg>
+        </button>
+        <ul id="lnChannelActionMenu" class="action-menu__dropdown" role="menu" hidden>
+          <li role="none">
+            <button
+              id="lnChannelActionFavoriteBtn"
+              class="action-menu__option"
+              type="button"
+              role="menuitem"
+              aria-label="Mark as Favorite"
+            >
+              <svg class="action-menu__icon action-menu__icon--star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+              </svg>
+              <span class="action-menu__label" data-favorite-label="off" data-i18n="actionMenuFavorite">Mark as Favorite</span>
+              <span class="action-menu__label" data-favorite-label="on" data-i18n="actionMenuUnfavorite" hidden>Unmark as favorite</span>
+            </button>
+          </li>
+        </ul>
+      </div>
       <div class="balance-btc" id="lnChannelCapacity">0.00000000 BTC</div>
       <div class="balance-unconfirmed" id="lnChannelStatus"></div>
       <div class="meta" id="lnChannelMeta">
@@ -372,6 +474,42 @@
     </section>
 
     <section id="lnInvoiceResult" class="result ln-result" aria-live="polite">
+      <div class="action-menu">
+        <button
+          id="lnInvoiceActionMenuBtn"
+          class="action-menu__btn"
+          type="button"
+          data-i18n="actionMenuLabel"
+          data-i18n-attr="aria-label"
+          aria-label="More actions"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          title="More actions"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.8"/>
+            <circle cx="12" cy="12" r="1.8"/>
+            <circle cx="12" cy="19" r="1.8"/>
+          </svg>
+        </button>
+        <ul id="lnInvoiceActionMenu" class="action-menu__dropdown" role="menu" hidden>
+          <li role="none">
+            <button
+              id="lnInvoiceActionFavoriteBtn"
+              class="action-menu__option"
+              type="button"
+              role="menuitem"
+              aria-label="Mark as Favorite"
+            >
+              <svg class="action-menu__icon action-menu__icon--star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+              </svg>
+              <span class="action-menu__label" data-favorite-label="off" data-i18n="actionMenuFavorite">Mark as Favorite</span>
+              <span class="action-menu__label" data-favorite-label="on" data-i18n="actionMenuUnfavorite" hidden>Unmark as favorite</span>
+            </button>
+          </li>
+        </ul>
+      </div>
       <div class="balance-btc" id="lnInvoiceAmount">0.00000000 BTC</div>
       <div class="balance-unconfirmed" id="lnInvoiceStatus"></div>
       <div class="meta" id="lnInvoiceMeta">
@@ -828,7 +966,7 @@
                   <span class="notifications-menu__toggle-off" data-i18n="notifyToggleOff">OFF</span>
                 </span>
               </span>
-              <span class="notifications-menu__desc" data-i18n="notifyPrefTxConfirmedDesc">Alert when a transaction in the address confirms or the opened transaction confirms.</span>
+              <span class="notifications-menu__desc" data-i18n="notifyPrefTxConfirmedDesc">Alert when a transaction in a favorite address confirms or a favorite transaction confirms.</span>
             </button>
             <button
               class="notifications-menu__option"
@@ -844,7 +982,7 @@
                   <span class="notifications-menu__toggle-off" data-i18n="notifyToggleOff">OFF</span>
                 </span>
               </span>
-              <span class="notifications-menu__desc" data-i18n="notifyPrefAddressNewTxDesc">Alert when a new transaction appears on the open address.</span>
+              <span class="notifications-menu__desc" data-i18n="notifyPrefAddressNewTxDesc">Alert when a new transaction appears on a favorite address.</span>
             </button>
           </div>
         </section>
@@ -1004,6 +1142,7 @@
   <script src="lightning-lookup.js"></script>
   <script src="qr.js"></script>
   <script src="lightning-invoice.js"></script>
+  <script src="favorites.js"></script>
   <script src="action-menu.js"></script>
   <script src="tx-export.js"></script>
   <script src="chain-stats.js"></script>

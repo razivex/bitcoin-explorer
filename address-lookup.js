@@ -337,6 +337,7 @@ function applyAddressData(data, { silent = false } = {}) {
   AppState.lastAppliedData = data;
   AppState.currentLookupInput = data.addressData.address;
   AppDom.resultEl.classList.add("show");
+  if (typeof updateFavoriteMenus === "function") updateFavoriteMenus();
 
   if (typeof syncLivePricePolling === "function") {
     syncLivePricePolling();

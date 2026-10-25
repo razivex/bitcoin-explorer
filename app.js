@@ -13,6 +13,10 @@ function initApp() {
   } catch (err) {
     console.error(err);
   }
+
+  if (typeof startFavoriteNotificationWatch === "function") {
+    startFavoriteNotificationWatch();
+  }
 }
 
 function bindAppEvents() {
@@ -96,6 +100,7 @@ function bindAppEvents() {
   };
 
   onLanguageChange(() => {
+    if (typeof updateFavoriteMenus === "function") updateFavoriteMenus();
     if (AppDom.lookupBtn.disabled) {
       AppDom.lookupBtn.textContent = t("loading");
     }

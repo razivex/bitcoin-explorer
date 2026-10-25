@@ -366,29 +366,70 @@ function clearWatchedLookup() {
   setWatchedLookup(null);
 }
 
+function uniqueScriptPubKeys(scripts) {
+  const seen = new Set();
+  const unique = [];
+
+  for (const script of scripts) {
+    const value = String(script || "").trim();
+    if (!value) continue;
+    const key = value.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(value);
+  }
+
+  return unique;
+}
+
+function collectTrackedScriptPubKeys() {
+  const scripts = [];
+  if (watchedLookup?.mode === "pubkey" && watchedLookup.scriptPubKey) {
+    scripts.push(watchedLookup.scriptPubKey);
+  }
+
+  const favoriteScripts =
+    typeof getFavoriteWatchTargets === "function"
+      ? getFavoriteWatchTargets().scriptPubKeys
+      : [];
+
+  return uniqueScriptPubKeys([...scripts, ...favoriteScripts]);
+}
+
 function sendWatchSubscription() {
   if (!mempoolSocket || mempoolSocket.readyState !== WebSocket.OPEN) return;
 
-  if (!watchedLookup) {
+  mempoolSocket.send(
+    JSON.stringify({ "track-scriptpubkeys": collectTrackedScriptPubKeys() }),
+  );
+
+  const openIsPubkey = Boolean(
+    watchedLookup?.mode === "pubkey" && watchedLookup.scriptPubKey,
+  );
+  if (!watchedLookup || openIsPubkey) {
     mempoolSocket.send(JSON.stringify({ "track-address": "stop" }));
-    mempoolSocket.send(JSON.stringify({ "track-scriptpubkeys": [] }));
     return;
   }
 
-  if (watchedLookup.mode === "pubkey" && watchedLookup.scriptPubKey) {
-    mempoolSocket.send(JSON.stringify({ "track-address": "stop" }));
-    mempoolSocket.send(
-      JSON.stringify({
-        "track-scriptpubkeys": [watchedLookup.scriptPubKey],
-      }),
-    );
-    return;
-  }
-
-  mempoolSocket.send(JSON.stringify({ "track-scriptpubkeys": [] }));
   mempoolSocket.send(
     JSON.stringify({ "track-address": watchedLookup.displayValue }),
   );
+}
+
+function sendFavoriteAddressSubscription() {
+  if (!mempoolSocket || mempoolSocket.readyState !== WebSocket.OPEN) return;
+
+  const addresses =
+    typeof getFavoriteWatchTargets === "function"
+      ? getFavoriteWatchTargets().addresses
+      : [];
+
+  mempoolSocket.send(JSON.stringify({ "track-addresses": addresses }));
+}
+
+function syncFavoriteSubscriptions() {
+  sendWatchSubscription();
+  sendFavoriteAddressSubscription();
 }
 
 function sendTxWatchSubscription() {
@@ -421,26 +462,50 @@ function handleAddressTransactions(raw) {
   notifyNewMempoolTxs(txs, "address");
 }
 
+function handleMultiAddressTransactions(raw) {
+  const data = parseJsonField(raw);
+  if (!data || typeof data !== "object") return;
+  if (typeof refreshFavoriteAddressByValue !== "function") return;
+
+  for (const [address, bucket] of Object.entries(data)) {
+    const hasActivity =
+      (bucket?.mempool || []).length > 0 || (bucket?.confirmed || []).length > 0;
+    if (hasActivity) refreshFavoriteAddressByValue(address);
+  }
+}
+
 function handleScriptPubkeyTransactions(raw) {
   const data = parseJsonField(raw);
   if (!data || typeof data !== "object") return;
 
-  const txs = [];
-  const confirmedTxs = [];
+  const openScript =
+    watchedLookup?.mode === "pubkey" && watchedLookup.scriptPubKey
+      ? watchedLookup.scriptPubKey.toLowerCase()
+      : null;
+  const openTxs = [];
+  const openConfirmed = [];
 
-  for (const bucket of Object.values(data)) {
-    for (const tx of bucket?.mempool || []) {
-      if (tx?.txid) txs.push(tx);
+  for (const [script, bucket] of Object.entries(data)) {
+    const mempool = bucket?.mempool || [];
+    const confirmed = bucket?.confirmed || [];
+    const hasActivity = mempool.length > 0 || confirmed.length > 0;
+
+    if (openScript && script.toLowerCase() === openScript) {
+      for (const tx of mempool) {
+        if (tx?.txid) openTxs.push(tx);
+      }
+      for (const tx of confirmed) {
+        if (tx?.txid) openConfirmed.push(tx);
+      }
     }
-    for (const tx of bucket?.confirmed || []) {
-      if (tx?.txid) confirmedTxs.push(tx);
+
+    if (hasActivity && typeof refreshFavoriteByScript === "function") {
+      refreshFavoriteByScript(script);
     }
   }
 
-  notifyNewMempoolTxs(txs, "address");
-  if (confirmedTxs.length) {
-    handleAddressBlockTransactions(confirmedTxs);
-  }
+  if (openTxs.length) notifyNewMempoolTxs(openTxs, "address");
+  if (openConfirmed.length) handleAddressBlockTransactions(openConfirmed);
 }
 
 function handleAddressBlockTransactions(raw) {
@@ -485,12 +550,14 @@ function applyIncomingBlockHeight(height, { notify = false } = {}) {
 
 function handleTrackedTransaction(raw) {
   const tx = parseJsonField(raw);
-  if (!tx?.txid || !watchedTxid) return;
-  if (String(tx.txid).toLowerCase() !== watchedTxid) return;
-  if (!tx.status?.confirmed) return;
+  if (!tx?.txid || !tx.status?.confirmed) return;
 
-  if (typeof refreshTransactionSilently === "function") {
+  const txid = String(tx.txid).toLowerCase();
+  if (watchedTxid && txid === watchedTxid && typeof refreshTransactionSilently === "function") {
     void refreshTransactionSilently();
+  }
+  if (typeof refreshFavoriteTransactionById === "function") {
+    refreshFavoriteTransactionById(txid);
   }
 }
 
@@ -543,6 +610,10 @@ function handleSocketMessage(message) {
 
   if (message["multi-scriptpubkey-transactions"]) {
     handleScriptPubkeyTransactions(message["multi-scriptpubkey-transactions"]);
+  }
+
+  if (message["multi-address-transactions"]) {
+    handleMultiAddressTransactions(message["multi-address-transactions"]);
   }
 
   if (message["mempool-transactions"]) {
@@ -657,7 +728,7 @@ function connectMempoolWebSocket() {
       JSON.stringify({ action: "want", data: ["blocks"] }),
     );
     mempoolSocket.send(JSON.stringify({ "track-mempool": true }));
-    sendWatchSubscription();
+    syncFavoriteSubscriptions();
     sendTxWatchSubscription();
   });
 
@@ -693,6 +764,7 @@ window.setWatchedLookup = setWatchedLookup;
 window.clearWatchedLookup = clearWatchedLookup;
 window.setWatchedTx = setWatchedTx;
 window.clearWatchedTx = clearWatchedTx;
+window.syncFavoriteSubscriptions = syncFavoriteSubscriptions;
 window.isMempoolSocketConnected = isMempoolSocketConnected;
 
 if (document.readyState === "loading") {

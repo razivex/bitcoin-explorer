@@ -299,6 +299,7 @@ function applyTransactionData(data, { silent = false } = {}) {
   if (typeof updateTxBackButton === "function") {
     updateTxBackButton();
   }
+  if (typeof updateFavoriteMenus === "function") updateFavoriteMenus();
 }
 
 async function refreshTransactionSilently() {
