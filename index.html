@@ -47,18 +47,27 @@
       </nav>
     </div>
     <div class="top-nav__controls">
-      <button
-        id="soundToggleBtn"
-        class="sound-toggle"
-        type="button"
-        aria-label="Mute sounds"
-        aria-pressed="true"
-        title="Sounds on"
-      >
-        <svg class="sound-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-        </svg>
-      </button>
+      <div class="notify-history">
+        <button
+          id="notifyHistoryBtn"
+          class="notify-history__btn"
+          type="button"
+          data-i18n="notifyHistoryLabel"
+          data-i18n-attr="aria-label"
+          data-i18n-title="notifyHistoryLabel"
+          aria-label="Notifications"
+          title="Notifications"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          aria-controls="notifyHistoryList"
+        >
+          <svg class="notify-history__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+          <span id="notifyHistoryBadge" class="notify-history__badge" hidden>0</span>
+        </button>
+        <ul id="notifyHistoryList" class="notify-history__list" role="listbox" hidden></ul>
+      </div>
       <button
         id="settingsToggleBtn"
         class="settings-toggle"
@@ -717,6 +726,18 @@
           <span id="settingsNotifyValue" class="settings-menu__value">Off</span>
         </button>
         <button
+          id="settingsNavSounds"
+          class="settings-menu__nav-item"
+          type="button"
+          role="tab"
+          data-settings-panel="sounds"
+          aria-selected="false"
+          aria-controls="settingsPanelSounds"
+        >
+          <span class="settings-menu__label" data-i18n="sounds">Sounds</span>
+          <span id="settingsSoundsValue" class="settings-menu__value">On</span>
+        </button>
+        <button
           id="settingsNavAbout"
           class="settings-menu__nav-item"
           type="button"
@@ -983,6 +1004,32 @@
                 </span>
               </span>
               <span class="notifications-menu__desc" data-i18n="notifyPrefAddressNewTxDesc">Alert when a new transaction appears on a favorite address.</span>
+            </button>
+          </div>
+        </section>
+        <section
+          id="settingsPanelSounds"
+          class="settings-menu__panel"
+          role="tabpanel"
+          aria-labelledby="settingsNavSounds"
+          hidden
+        >
+          <div id="soundsMenu" class="notifications-menu" role="group">
+            <button
+              id="soundsToggleOption"
+              class="notifications-menu__option"
+              type="button"
+              role="checkbox"
+              aria-checked="true"
+            >
+              <span class="notifications-menu__header">
+                <span class="notifications-menu__label" data-i18n="sounds">Sounds</span>
+                <span class="notifications-menu__toggle" aria-hidden="true">
+                  <span class="notifications-menu__toggle-on" data-i18n="notifyToggleOn">ON</span>
+                  <span class="notifications-menu__toggle-off" data-i18n="notifyToggleOff">OFF</span>
+                </span>
+              </span>
+              <span class="notifications-menu__desc" data-i18n="soundsMenuDesc">Turn ON and OFF the sounds of the App</span>
             </button>
           </div>
         </section>

@@ -25,10 +25,10 @@ Confirmed history can be exported to Excel (`.xlsx`). Addresses and pubkeys can 
 | **Bitcoin logo** | Returns to the main search view (clears the search, hides results — same idea as opening the app fresh). |
 | **Network** | Opens a full page of live chain stats as cards (height, hashrate, high-priority fee rate, difficulty, blocks to adjustment/halving, supply, non-zero addresses). |
 | **Valuation** | Opens a full page of market metrics as cards (Bitcoin price ticking from live exchange quotes, Mayer Multiple, MVRV, Fear & Greed). |
-| **Sound toggle** | Mute or unmute mempool / confirmation alerts. |
-| **Settings (gear)** | Language, display currency, browser notifications, and About. |
+| **Notifications (bell)** | Opens a list of the last five alerts. |
+| **Settings (gear)** | Language, display currency, sounds, browser notifications, and About. |
 
-Language (English / Brazilian Portuguese) and currency (USD / BRL) are independent and both stick in `localStorage`. Sound mute and notification preferences are stored too.
+Language (English / Brazilian Portuguese) and currency (USD / BRL) are independent and both stick in `localStorage`. Sound mute, the last five notifications, and notification preferences are stored too.
 
 Footer social links point to X and GitHub.
 
@@ -297,7 +297,7 @@ After the first successful lookup (and after a user click unlocks audio), auto-r
 | New confirmed tx (address lookup) | Mechanical "done" click |
 | Watched tx confirms (tx lookup) | Mechanical "done" click |
 
-Mute with the bell in the nav. Preference is stored in `localStorage`.
+Mute from Settings → Sounds. Preference is stored in `localStorage`. The bell in the nav opens a list of the last five alerts.
 
 Browser notifications (Settings → Notifications) are separate from sounds. Each type can be enabled on its own and uses the Notification API. Address and transaction alerts follow favorites, not whichever result is open. Mark an address or transaction from its actions menu (star). A new transaction on a favorite Bitcoin address, a confirmation on that address, or confirmation of a favorite transaction raises the matching alert even after you look up something else. New-block, difficulty-adjustment, and halving notifications are global. The open result still updates live and can play sounds; only the alerts moved to favorites. Silent payments and Liquid lookups can be favorited, but they do not raise these chain alerts.
 
@@ -483,7 +483,7 @@ See [Lightning channel lookup](#lightning-channel-lookup), [Lightning address lo
 | `tx-utils.js` | Txid validation and embedded data detection |
 | `i18n.js` | EN / pt-BR strings, settings menu, language, currency, and notification prefs |
 | `about.js` | About modal copy |
-| `sounds.js` | Web Audio alerts and mute |
+| `sounds.js` | Web Audio alerts and the Sounds setting |
 | `blocks-fx.js` | Mempool WS, falling blocks, fee colors |
 | `favicon.svg` | Favicon |
 

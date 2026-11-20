@@ -31,8 +31,8 @@ Paste any of these into the search box and hit Check:
 
 • Bitcoin logo (top left) returns you to the home screen
 • Network and Valuation open pages with live chain and market stat cards
-• Settings (gear) covers language, currency, browser notifications, and this About page
-• Sound toggle mutes confirmation / mempool alerts
+• Settings (gear) covers language, currency, sounds, browser notifications, and this About page
+• The bell lists the latest notifications. Mute sounds from Settings → Sounds
 • Language, currency, and notification choices are saved in your browser
 
 ## Data sources
@@ -78,8 +78,8 @@ Cole qualquer um destes no campo de busca e toque em Verificar:
 
 • O logo do Bitcoin (canto superior esquerdo) volta para a tela inicial
 • Rede e Avaliação abrem páginas com cartões ao vivo da rede e do mercado
-• Configurações (engrenagem) cobrem idioma, moeda, notificações do navegador e esta página Sobre
-• O botão de som silencia alertas de confirmação / mempool
+• Configurações (engrenagem) cobrem idioma, moeda, sons, notificações do navegador e esta página Sobre
+• O sino lista as notificações recentes. Silencie os sons em Configurações → Sons
 • Idioma, moeda e notificações ficam salvos no seu navegador
 
 ## Fontes de dados
@@ -125,8 +125,8 @@ Pega cualquiera de estos en el cuadro de búsqueda y pulsa Comprobar:
 
 • El logo de Bitcoin (arriba a la izquierda) vuelve a la pantalla de inicio
 • Red y Valoración abren páginas con tarjetas en vivo de la red y del mercado
-• Ajustes (engranaje) cubren idioma, moneda, notificaciones del navegador y esta página Acerca de
-• El botón de sonido silencia las alertas de confirmación / mempool
+• Ajustes (engranaje) cubren idioma, moneda, sonidos, notificaciones del navegador y esta página Acerca de
+• La campana lista las notificaciones recientes. Silencia los sonidos en Ajustes → Sonidos
 • El idioma, la moneda y las notificaciones se guardan en tu navegador
 
 ## Fuentes de datos
@@ -172,8 +172,8 @@ Collez l’un de ces éléments dans le champ de recherche et appuyez sur Vérif
 
 • Le logo Bitcoin (en haut à gauche) ramène à l’écran d’accueil
 • Réseau et Valorisation ouvrent des pages avec des cartes en direct du réseau et du marché
-• Paramètres (engrenage) couvrent la langue, la devise, les notifications du navigateur et cette page À propos
-• Le bouton son coupe les alertes de confirmation / mempool
+• Paramètres (engrenage) couvrent la langue, la devise, les sons, les notifications du navigateur et cette page À propos
+• La cloche liste les notifications récentes. Coupez les sons dans Paramètres → Sons
 • La langue, la devise et les notifications sont enregistrées dans votre navigateur
 
 ## Sources de données
@@ -219,8 +219,8 @@ Bitcoin、Lightning、Liquidのデータをリアルタイムで確認できる�
 
 • 左上のBitcoinロゴでホーム画面に戻ります
 • ネットワークとバリュエーションは、チェーンと市場のライブ統計カードを開きます
-• 設定（歯車）では言語、通貨、ブラウザ通知、この「このアプリについて」を扱います
-• サウンド切替で確認 / メモリプールのアラートをミュートできます
+• 設定（歯車）では言語、通貨、音声、ブラウザ通知、この「このアプリについて」を扱います
+• ベルで最近の通知を一覧します。音声のミュートは設定 → 音声です
 • 言語、通貨、通知の選択はブラウザに保存されます
 
 ## データソース

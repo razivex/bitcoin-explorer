@@ -155,9 +155,150 @@ function showNotificationViaConstructor(title, options) {
   });
 }
 
+const NOTIFY_LOG_KEY = "bitcoinExplorer.notificationLog";
+const NOTIFY_LOG_LIMIT = 5;
+
+function loadNotifyLog() {
+  try {
+    const raw = localStorage.getItem(NOTIFY_LOG_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => item && typeof item.title === "string")
+      .slice(0, NOTIFY_LOG_LIMIT);
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+}
+
+function saveNotifyLog(entries) {
+  try {
+    localStorage.setItem(NOTIFY_LOG_KEY, JSON.stringify(entries));
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function recordShownNotification({ title, body }) {
+  const entry = {
+    title: String(title || ""),
+    body: String(body || ""),
+    at: Date.now(),
+  };
+  if (!entry.title) return;
+  saveNotifyLog([entry, ...loadNotifyLog()].slice(0, NOTIFY_LOG_LIMIT));
+  renderNotifyHistory();
+}
+
+function updateNotifyBadge(count) {
+  const shown = Math.min(Math.max(Number(count) || 0, 0), NOTIFY_LOG_LIMIT);
+  const badge = document.getElementById("notifyHistoryBadge");
+  if (badge) {
+    badge.hidden = shown === 0;
+    badge.textContent = String(shown);
+  }
+
+  const button = document.getElementById("notifyHistoryBtn");
+  if (!button) return;
+  const label = t("notifyHistoryLabel");
+  const text = shown > 0 ? `${label} (${shown})` : label;
+  button.setAttribute("aria-label", text);
+  button.title = text;
+}
+
+function renderNotifyHistory() {
+  const entries = loadNotifyLog();
+  updateNotifyBadge(entries.length);
+
+  const list = document.getElementById("notifyHistoryList");
+  if (!list) return;
+
+  list.replaceChildren();
+  if (entries.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "notify-history__empty";
+    empty.textContent = t("notifyHistoryEmpty");
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const entry of entries) {
+    const item = document.createElement("li");
+    item.className = "notify-history__item";
+    const title = document.createElement("span");
+    title.className = "notify-history__title";
+    title.textContent = entry.title;
+    item.appendChild(title);
+    if (entry.body) {
+      const body = document.createElement("span");
+      body.className = "notify-history__body";
+      body.textContent = entry.body;
+      item.appendChild(body);
+    }
+    list.appendChild(item);
+  }
+}
+
+function isNotifyHistoryOpen() {
+  const list = document.getElementById("notifyHistoryList");
+  return Boolean(list && !list.hidden);
+}
+
+function hideNotifyHistory() {
+  const list = document.getElementById("notifyHistoryList");
+  const button = document.getElementById("notifyHistoryBtn");
+  if (list) list.hidden = true;
+  button?.classList.remove("is-open");
+  button?.setAttribute("aria-expanded", "false");
+}
+
+function toggleNotifyHistory() {
+  const list = document.getElementById("notifyHistoryList");
+  const button = document.getElementById("notifyHistoryBtn");
+  if (!list || !button) return;
+
+  const willOpen = list.hidden;
+  hideNotifyHistory();
+  if (!willOpen) return;
+
+  renderNotifyHistory();
+  list.hidden = false;
+  button.classList.add("is-open");
+  button.setAttribute("aria-expanded", "true");
+}
+
+function initNotifyHistory() {
+  renderNotifyHistory();
+
+  const button = document.getElementById("notifyHistoryBtn");
+  button?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleNotifyHistory();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!isNotifyHistoryOpen()) return;
+    if (event.target.closest(".notify-history")) return;
+    hideNotifyHistory();
+  });
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !isNotifyHistoryOpen()) return;
+      event.stopPropagation();
+      hideNotifyHistory();
+    },
+    true,
+  );
+}
+
 function showAppNotification({ title, body, tag }) {
   if (!isNotificationApiAvailable()) return;
   if (Notification.permission !== "granted") return;
+
+  recordShownNotification({ title, body });
 
   const options = notificationOptions({ body, tag });
 
@@ -398,3 +539,7 @@ window.notifyTxConfirmed = notifyTxConfirmed;
 window.notifyAddressNewTx = notifyAddressNewTx;
 window.notifyAddressTxConfirmed = notifyAddressTxConfirmed;
 window.isSilentPaymentData = isSilentPaymentData;
+window.hideNotifyHistory = hideNotifyHistory;
+window.renderNotifyHistory = renderNotifyHistory;
+
+initNotifyHistory();

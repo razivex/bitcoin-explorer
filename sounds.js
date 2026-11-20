@@ -44,26 +44,31 @@ function toggleSoundsEnabled() {
 }
 
 function updateSoundToggleUi() {
-  const btn = document.getElementById("soundToggleBtn");
-  if (!btn) return;
+  const option = document.getElementById("soundsToggleOption");
+  if (option) {
+    option.classList.toggle("is-selected", soundsEnabled);
+    option.setAttribute("aria-checked", String(soundsEnabled));
+    option.setAttribute(
+      "aria-label",
+      soundsEnabled ? t("muteSounds") : t("unmuteSounds"),
+    );
+  }
 
-  btn.classList.toggle("is-muted", !soundsEnabled);
-  btn.setAttribute("aria-pressed", String(soundsEnabled));
-  btn.setAttribute(
-    "aria-label",
-    soundsEnabled ? t("muteSounds") : t("unmuteSounds"),
-  );
-  btn.title = soundsEnabled ? t("soundsOn") : t("soundsOff");
+  const value = document.getElementById("settingsSoundsValue");
+  if (value) {
+    value.textContent = soundsEnabled ? t("notificationsOn") : t("notificationsOff");
+  }
 }
 
 function initSoundToggle() {
   loadSoundsPreference();
   updateSoundToggleUi();
 
-  const btn = document.getElementById("soundToggleBtn");
-  if (!btn) return;
-
-  btn.addEventListener("click", toggleSoundsEnabled);
+  const option = document.getElementById("soundsToggleOption");
+  option?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleSoundsEnabled();
+  });
 }
 
 function playBellSound() {

@@ -214,6 +214,10 @@ const translations = {
     aboutClose: "Close",
     aboutLoading: "Loading…",
     aboutLoadError: "Could not load the README. Open the project README.md file, or view it on GitHub.",
+    sounds: "Sounds",
+    soundsMenuDesc: "Turn ON and OFF the sounds of the App",
+    notifyHistoryLabel: "Notifications",
+    notifyHistoryEmpty: "No notifications yet.",
     muteSounds: "Mute sounds",
     unmuteSounds: "Unmute sounds",
     soundsOn: "Sounds on",
@@ -479,6 +483,10 @@ const translations = {
     aboutLoading: "Carregando…",
     aboutLoadError:
       "Não foi possível carregar o README. Abra o arquivo README.md do projeto, ou veja-o no GitHub.",
+    sounds: "Sons",
+    soundsMenuDesc: "Ligue e desligue os sons do aplicativo",
+    notifyHistoryLabel: "Notificações",
+    notifyHistoryEmpty: "Nenhuma notificação ainda.",
     muteSounds: "Silenciar sons",
     unmuteSounds: "Ativar sons",
     soundsOn: "Sons ligados",
@@ -746,6 +754,10 @@ const translations = {
     aboutLoading: "Cargando…",
     aboutLoadError:
       "No se pudo cargar el README. Abre el archivo README.md del proyecto o consúltalo en GitHub.",
+    sounds: "Sonidos",
+    soundsMenuDesc: "Activa y desactiva los sonidos de la aplicación",
+    notifyHistoryLabel: "Notificaciones",
+    notifyHistoryEmpty: "Aún no hay notificaciones.",
     muteSounds: "Silenciar sonidos",
     unmuteSounds: "Activar sonidos",
     soundsOn: "Sonidos activados",
@@ -1013,6 +1025,10 @@ const translations = {
     aboutLoading: "Chargement…",
     aboutLoadError:
       "Impossible de charger le README. Ouvrez le fichier README.md du projet, ou consultez-le sur GitHub.",
+    sounds: "Sons",
+    soundsMenuDesc: "Activez et désactivez les sons de l'application",
+    notifyHistoryLabel: "Notifications",
+    notifyHistoryEmpty: "Aucune notification pour le moment.",
     muteSounds: "Couper les sons",
     unmuteSounds: "Activer les sons",
     soundsOn: "Sons activés",
@@ -1280,6 +1296,10 @@ const translations = {
     aboutLoading: "読み込み中…",
     aboutLoadError:
       "READMEを読み込めませんでした。プロジェクトのREADME.mdを開くか、GitHubで確認してください。",
+    sounds: "音声",
+    soundsMenuDesc: "アプリの音声をオンまたはオフにします",
+    notifyHistoryLabel: "通知",
+    notifyHistoryEmpty: "通知はまだありません。",
     muteSounds: "音声をミュート",
     unmuteSounds: "音声をオン",
     soundsOn: "音声オン",
@@ -1625,7 +1645,7 @@ function updateSettingsUi() {
   markSingleChoice(".currency-menu__option", "data-currency", currentCurrency);
 }
 
-const SETTINGS_PANELS = ["language", "currency", "notifications", "about"];
+const SETTINGS_PANELS = ["language", "currency", "notifications", "sounds", "about"];
 let currentSettingsPanel = "language";
 
 function loadSettingsAboutPanel() {
@@ -1646,6 +1666,7 @@ const SETTINGS_PANEL_IDS = {
   language: "settingsPanelLanguage",
   currency: "settingsPanelCurrency",
   notifications: "settingsPanelNotifications",
+  sounds: "settingsPanelSounds",
   about: "settingsPanelAbout",
 };
 
@@ -1782,6 +1803,9 @@ function openSettingsMenu() {
     return;
   }
 
+  if (typeof hideNotifyHistory === "function") {
+    hideNotifyHistory();
+  }
   applySettingsPopupSize();
   overlay.hidden = false;
   document.body.classList.add("settings-open");
@@ -1803,6 +1827,9 @@ function setLanguage(lang) {
 
   if (typeof updateSoundToggleUi === "function") {
     updateSoundToggleUi();
+  }
+  if (typeof renderNotifyHistory === "function") {
+    renderNotifyHistory();
   }
 
   languageChangeListeners.forEach((listener) => listener(lang));
