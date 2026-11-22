@@ -180,11 +180,22 @@ function saveNotifyLog(entries) {
   }
 }
 
+function unreadNotifyCount(entries) {
+  return entries.filter((item) => item.unread !== false).length;
+}
+
+function markNotifyLogRead() {
+  const entries = loadNotifyLog();
+  if (!entries.some((item) => item.unread !== false)) return;
+  saveNotifyLog(entries.map((item) => ({ ...item, unread: false })));
+}
+
 function recordShownNotification({ title, body }) {
   const entry = {
     title: String(title || ""),
     body: String(body || ""),
     at: Date.now(),
+    unread: !isNotifyHistoryOpen(),
   };
   if (!entry.title) return;
   saveNotifyLog([entry, ...loadNotifyLog()].slice(0, NOTIFY_LOG_LIMIT));
@@ -209,7 +220,7 @@ function updateNotifyBadge(count) {
 
 function renderNotifyHistory() {
   const entries = loadNotifyLog();
-  updateNotifyBadge(entries.length);
+  updateNotifyBadge(unreadNotifyCount(entries));
 
   const list = document.getElementById("notifyHistoryList");
   if (!list) return;
@@ -262,6 +273,7 @@ function toggleNotifyHistory() {
   hideNotifyHistory();
   if (!willOpen) return;
 
+  markNotifyLogRead();
   renderNotifyHistory();
   list.hidden = false;
   button.classList.add("is-open");
