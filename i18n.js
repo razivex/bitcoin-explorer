@@ -182,6 +182,7 @@ const translations = {
     notificationsOn: "On",
     notificationsOff: "Off",
     notifyToggleOn: "ON",
+    notifyToggleSilent: "Silent",
     notifyToggleOff: "OFF",
     notifyPrefNewBlock: "New block mined",
     notifyPrefNewBlockDesc: "Alert when a new Bitcoin block is mined.",
@@ -214,14 +215,8 @@ const translations = {
     aboutClose: "Close",
     aboutLoading: "Loading…",
     aboutLoadError: "Could not load the README. Open the project README.md file, or view it on GitHub.",
-    sounds: "Sounds",
-    soundsMenuDesc: "Turn ON and OFF the sounds of the App",
     notifyHistoryLabel: "Notifications",
     notifyHistoryEmpty: "No notifications yet.",
-    muteSounds: "Mute sounds",
-    unmuteSounds: "Unmute sounds",
-    soundsOn: "Sounds on",
-    soundsOff: "Sounds off",
     errorEmpty:
       "Please enter a Bitcoin or Liquid address, silent payment address, public key, transaction ID, Lightning channel, Lightning address, or Lightning invoice.",
     errorInvalidPubkey:
@@ -450,6 +445,7 @@ const translations = {
     notificationsOn: "Ligadas",
     notificationsOff: "Desligadas",
     notifyToggleOn: "ON",
+    notifyToggleSilent: "Silent",
     notifyToggleOff: "OFF",
     notifyPrefNewBlock: "Novo bloco minerado",
     notifyPrefNewBlockDesc: "Alerta quando um novo bloco Bitcoin é minerado.",
@@ -483,14 +479,8 @@ const translations = {
     aboutLoading: "Carregando…",
     aboutLoadError:
       "Não foi possível carregar o README. Abra o arquivo README.md do projeto, ou veja-o no GitHub.",
-    sounds: "Sons",
-    soundsMenuDesc: "Ligue e desligue os sons do aplicativo",
     notifyHistoryLabel: "Notificações",
     notifyHistoryEmpty: "Nenhuma notificação ainda.",
-    muteSounds: "Silenciar sons",
-    unmuteSounds: "Ativar sons",
-    soundsOn: "Sons ligados",
-    soundsOff: "Sons desligados",
     errorEmpty:
       "Por favor, insira um endereço Bitcoin ou Liquid, endereço silent payment, chave pública, ID de transação, canal Lightning, endereço Lightning ou fatura Lightning.",
     errorInvalidPubkey:
@@ -721,6 +711,7 @@ const translations = {
     notificationsOn: "Activadas",
     notificationsOff: "Desactivadas",
     notifyToggleOn: "ON",
+    notifyToggleSilent: "Silent",
     notifyToggleOff: "OFF",
     notifyPrefNewBlock: "Nuevo bloque minado",
     notifyPrefNewBlockDesc: "Aviso cuando se mina un nuevo bloque de Bitcoin.",
@@ -754,14 +745,8 @@ const translations = {
     aboutLoading: "Cargando…",
     aboutLoadError:
       "No se pudo cargar el README. Abre el archivo README.md del proyecto o consúltalo en GitHub.",
-    sounds: "Sonidos",
-    soundsMenuDesc: "Activa y desactiva los sonidos de la aplicación",
     notifyHistoryLabel: "Notificaciones",
     notifyHistoryEmpty: "Aún no hay notificaciones.",
-    muteSounds: "Silenciar sonidos",
-    unmuteSounds: "Activar sonidos",
-    soundsOn: "Sonidos activados",
-    soundsOff: "Sonidos desactivados",
     errorEmpty:
       "Introduce una dirección Bitcoin o Liquid, una dirección silent payment, una clave pública, un ID de transacción, un canal Lightning, una dirección Lightning o una factura Lightning.",
     errorInvalidPubkey:
@@ -992,6 +977,7 @@ const translations = {
     notificationsOn: "Activées",
     notificationsOff: "Désactivées",
     notifyToggleOn: "ON",
+    notifyToggleSilent: "Silent",
     notifyToggleOff: "OFF",
     notifyPrefNewBlock: "Nouveau bloc miné",
     notifyPrefNewBlockDesc: "Alerte lorsqu'un nouveau bloc Bitcoin est miné.",
@@ -1025,14 +1011,8 @@ const translations = {
     aboutLoading: "Chargement…",
     aboutLoadError:
       "Impossible de charger le README. Ouvrez le fichier README.md du projet, ou consultez-le sur GitHub.",
-    sounds: "Sons",
-    soundsMenuDesc: "Activez et désactivez les sons de l'application",
     notifyHistoryLabel: "Notifications",
     notifyHistoryEmpty: "Aucune notification pour le moment.",
-    muteSounds: "Couper les sons",
-    unmuteSounds: "Activer les sons",
-    soundsOn: "Sons activés",
-    soundsOff: "Sons coupés",
     errorEmpty:
       "Veuillez saisir une adresse Bitcoin ou Liquid, une adresse silent payment, une clé publique, un ID de transaction, un canal Lightning, une adresse Lightning ou une facture Lightning.",
     errorInvalidPubkey:
@@ -1263,6 +1243,7 @@ const translations = {
     notificationsOn: "オン",
     notificationsOff: "オフ",
     notifyToggleOn: "ON",
+    notifyToggleSilent: "Silent",
     notifyToggleOff: "OFF",
     notifyPrefNewBlock: "新しいブロックが採掘された",
     notifyPrefNewBlockDesc: "新しいBitcoinブロックが採掘されたときに通知します。",
@@ -1296,14 +1277,8 @@ const translations = {
     aboutLoading: "読み込み中…",
     aboutLoadError:
       "READMEを読み込めませんでした。プロジェクトのREADME.mdを開くか、GitHubで確認してください。",
-    sounds: "音声",
-    soundsMenuDesc: "アプリの音声をオンまたはオフにします",
     notifyHistoryLabel: "通知",
     notifyHistoryEmpty: "通知はまだありません。",
-    muteSounds: "音声をミュート",
-    unmuteSounds: "音声をオン",
-    soundsOn: "音声オン",
-    soundsOff: "音声オフ",
     errorEmpty:
       "BitcoinまたはLiquidアドレス、サイレントペイメントアドレス、公開鍵、トランザクションID、Lightningチャネル、Lightningアドレス、またはLightningインボイスを入力してください。",
     errorInvalidPubkey:
@@ -1645,7 +1620,7 @@ function updateSettingsUi() {
   markSingleChoice(".currency-menu__option", "data-currency", currentCurrency);
 }
 
-const SETTINGS_PANELS = ["language", "currency", "notifications", "sounds", "about"];
+const SETTINGS_PANELS = ["language", "currency", "notifications", "about"];
 let currentSettingsPanel = "language";
 
 function loadSettingsAboutPanel() {
@@ -1666,7 +1641,6 @@ const SETTINGS_PANEL_IDS = {
   language: "settingsPanelLanguage",
   currency: "settingsPanelCurrency",
   notifications: "settingsPanelNotifications",
-  sounds: "settingsPanelSounds",
   about: "settingsPanelAbout",
 };
 
@@ -1825,9 +1799,6 @@ function setLanguage(lang) {
   saveLanguagePreference(lang);
   applyStaticTranslations();
 
-  if (typeof updateSoundToggleUi === "function") {
-    updateSoundToggleUi();
-  }
   if (typeof renderNotifyHistory === "function") {
     renderNotifyHistory();
   }
@@ -2021,11 +1992,22 @@ function initSettings() {
       event.stopPropagation();
       if (option.disabled) return;
       const type = option.dataset.notify;
-      if (!type || typeof setNotificationEnabled !== "function") return;
+      if (!type || typeof setNotificationMode !== "function") return;
 
-      const next = option.getAttribute("aria-checked") !== "true";
+      const order = ["off", "on", "silent"];
+      const current = typeof getNotificationMode === "function"
+        ? getNotificationMode(type)
+        : "off";
+      const picked = event.target.closest?.("[data-notify-mode]")?.getAttribute("data-notify-mode");
+      const next = order.includes(picked)
+        ? picked
+        : order[(Math.max(order.indexOf(current), 0) + 1) % order.length];
+      if (next === current) return;
+      if (next === "on" && typeof primeNotificationAudio === "function") {
+        primeNotificationAudio();
+      }
       void (async () => {
-        await setNotificationEnabled(type, next);
+        await setNotificationMode(type, next);
         if (typeof updateNotificationsUi === "function") {
           updateNotificationsUi();
         }

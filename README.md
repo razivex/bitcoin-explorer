@@ -26,9 +26,9 @@ Confirmed history can be exported to Excel (`.xlsx`). Addresses and pubkeys can 
 | **Network** | Opens a full page of live chain stats as cards (height, hashrate, high-priority fee rate, difficulty, blocks to adjustment/halving, supply, non-zero addresses). |
 | **Valuation** | Opens a full page of market metrics as cards (Bitcoin price ticking from live exchange quotes, Mayer Multiple, MVRV, Fear & Greed). |
 | **Notifications (bell)** | Opens a list of the last five alerts. |
-| **Settings (gear)** | Language, display currency, sounds, browser notifications, and About. |
+| **Settings (gear)** | Language, display currency, browser notifications, and About. |
 
-Language (English / Brazilian Portuguese) and currency (USD / BRL) are independent and both stick in `localStorage`. Sound mute, the last five notifications, and notification preferences are stored too.
+Language (English / Brazilian Portuguese) and currency (USD / BRL) are independent and both stick in `localStorage`. The last five notifications and each notification mode (ON, Silent, or OFF) are stored too.
 
 Footer social links point to X and GitHub.
 
@@ -125,7 +125,7 @@ For a txid you get:
 
 First-seen time comes from `GET /api/v1/transaction-times`. For older confirmed txs that return `0`, the app tries `GET /api/v1/block/{hash}/tx/{txid}/audit` and reads `firstSeen`.
 
-Tx data refreshes every 10 seconds. A click sound plays when a watched tx confirms (unless sounds are muted).
+Tx data refreshes every 10 seconds.
 
 ### Lightning channel lookup
 
@@ -287,19 +287,13 @@ When the unconfirmed line is visible:
 
 Negative nets keep a minus sign, like `▼ -0.10000000 BTC unconfirmed`.
 
-### Transaction sounds
+### Notification sound
 
-After the first successful lookup (and after a user click unlocks audio), auto-refresh can play sounds:
+The only sound in the app is the notification bell. It plays when a notification whose setting is ON is sent. Silent sends the same alert with no sound. OFF sends nothing and plays nothing. Opening an address or transaction does not play a sound by itself.
 
-| Event | Sound |
-|---|---|
-| New unconfirmed tx | Bell |
-| New confirmed tx (address lookup) | Mechanical "done" click |
-| Watched tx confirms (tx lookup) | Mechanical "done" click |
+Each type in Settings → Notifications has its own ON / Silent / OFF control: new block, difficulty adjustment, halving, transaction confirmed, and new address transaction. The choice is stored in `localStorage`. The bell in the nav opens a list of the last five alerts.
 
-Mute from Settings → Sounds. Preference is stored in `localStorage`. The bell in the nav opens a list of the last five alerts.
-
-Browser notifications (Settings → Notifications) are separate from sounds. Each type can be enabled on its own and uses the Notification API. Address and transaction alerts follow favorites, not whichever result is open. Mark an address or transaction from its actions menu (star). A new transaction on a favorite Bitcoin address, a confirmation on that address, or confirmation of a favorite transaction raises the matching alert even after you look up something else. New-block, difficulty-adjustment, and halving notifications are global. The open result still updates live and can play sounds; only the alerts moved to favorites. Silent payments and Liquid lookups can be favorited, but they do not raise these chain alerts.
+Address and transaction alerts follow favorites, not whichever result is open. Mark an address or transaction from its actions menu (star). A new transaction on a favorite Bitcoin address, a confirmation on that address, or confirmation of a favorite transaction raises the matching alert even after you look up something else. New-block, difficulty-adjustment, and halving notifications are global. The open result still updates live. Silent payments and Liquid lookups can be favorited, but they do not raise these chain alerts.
 
 ### Exposed public key
 
@@ -467,7 +461,7 @@ See [Lightning channel lookup](#lightning-channel-lookup), [Lightning address lo
 | `prices.js` | Visibility-aware live fiat polling (USD / BRL) |
 | `ui.js` | Errors, timers, text fitting |
 | `balance-sub.js` | Fiat / unconfirmed subtitle cycle |
-| `tx-sounds.js` | Sound triggers for address and tx watches |
+| `tx-sounds.js` | Open-address activity used for the falling-block effect |
 | `address-lookup.js` | Address/pubkey load, render, auto-refresh |
 | `tx-lookup.js` | Tx load, render, auto-refresh |
 | `lightning-utils.js` | LN address/channel detection, ID conversion, LNURL helpers |
@@ -483,7 +477,7 @@ See [Lightning channel lookup](#lightning-channel-lookup), [Lightning address lo
 | `tx-utils.js` | Txid validation and embedded data detection |
 | `i18n.js` | EN / pt-BR strings, settings menu, language, currency, and notification prefs |
 | `about.js` | About modal copy |
-| `sounds.js` | Web Audio alerts and the Sounds setting |
+| `sounds.js` | Notification bell |
 | `blocks-fx.js` | Mempool WS, falling blocks, fee colors |
 | `favicon.svg` | Favicon |
 
@@ -508,7 +502,7 @@ See [Lightning channel lookup](#lightning-channel-lookup), [Lightning address lo
 | [Alternative.me Fear & Greed API](https://alternative.me/crypto/fear-and-greed-index/) | api.alternative.me | Fear & Greed |
 | [Blockchair](https://blockchair.com/api) | api.blockchair.com | Non-zero address count; total transaction count |
 | Web Crypto API | Browser | SHA-256 for scripthash |
-| Web Audio API | Browser | Alert sounds |
+| Web Audio API | Browser | Notification bell |
 | Notifications API | Browser | Optional block / transaction alerts |
 
 ### API fallbacks (`api-client.js`)

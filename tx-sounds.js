@@ -7,34 +7,6 @@ function resetTxWatchState() {
   };
 }
 
-function resetTxConfirmationWatchState() {
-  AppState.txConfirmationWatchState = {
-    initialized: false,
-    confirmed: false,
-  };
-}
-
-function detectAndPlayTxConfirmationSound(data, { silent = false } = {}) {
-  const confirmed = Boolean(data.confirmed);
-
-  if (!silent || !AppState.txConfirmationWatchState.initialized) {
-    AppState.txConfirmationWatchState = {
-      initialized: true,
-      confirmed,
-    };
-    return;
-  }
-
-  if (confirmed && !AppState.txConfirmationWatchState.confirmed) {
-    playConfirmedSound();
-  }
-
-  AppState.txConfirmationWatchState = {
-    initialized: true,
-    confirmed,
-  };
-}
-
 function detectAndPlayTxSounds(data, { silent = false } = {}) {
   const chainTxCount = data.txCount;
   const mempoolTxCount = data.mempoolTxCount;
@@ -56,15 +28,10 @@ function detectAndPlayTxSounds(data, { silent = false } = {}) {
       lastConfirmedTxId !== AppState.txWatchState.lastConfirmedTxId);
   const newUnconfirmed = mempoolTxCount > AppState.txWatchState.mempoolTxCount;
 
-  if (newConfirmed) {
-    playConfirmedSound();
-  } else if (newUnconfirmed) {
-    playBellSound();
-    if (!isMempoolSocketConnected()) {
-      const newAddressTxCount =
-        mempoolTxCount - AppState.txWatchState.mempoolTxCount;
-      spawnAddressBlocks(newAddressTxCount);
-    }
+  if (!newConfirmed && newUnconfirmed && !isMempoolSocketConnected()) {
+    const newAddressTxCount =
+      mempoolTxCount - AppState.txWatchState.mempoolTxCount;
+    spawnAddressBlocks(newAddressTxCount);
   }
 
   AppState.txWatchState = {
@@ -76,6 +43,4 @@ function detectAndPlayTxSounds(data, { silent = false } = {}) {
 }
 
 window.resetTxWatchState = resetTxWatchState;
-window.resetTxConfirmationWatchState = resetTxConfirmationWatchState;
-window.detectAndPlayTxConfirmationSound = detectAndPlayTxConfirmationSound;
 window.detectAndPlayTxSounds = detectAndPlayTxSounds;

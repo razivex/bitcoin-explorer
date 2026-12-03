@@ -39,10 +39,6 @@ window.AppState = {
     mempoolTxCount: 0,
     lastConfirmedTxId: null,
   },
-  txConfirmationWatchState: {
-    initialized: false,
-    confirmed: false,
-  },
   lastAppliedData: null,
   lastAppliedLnData: null,
   currentLnAddress: null,

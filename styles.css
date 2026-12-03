@@ -455,7 +455,6 @@ body.settings-open {
 #settingsPanelLanguage,
 #settingsPanelCurrency,
 #settingsPanelNotifications,
-#settingsPanelSounds,
 #settingsPanelAbout {
   align-items: stretch;
   justify-content: flex-start;
@@ -463,13 +462,8 @@ body.settings-open {
 
 #settingsPanelLanguage,
 #settingsPanelCurrency,
-#settingsPanelNotifications,
-#settingsPanelSounds {
+#settingsPanelNotifications {
   padding: 0;
-}
-
-#soundsToggleOption {
-  border-bottom: 1px solid #2d3a4d;
 }
 
 #settingsPanelAbout {
@@ -577,7 +571,7 @@ body.settings-open {
   display: inline-flex;
   align-items: stretch;
   flex-shrink: 0;
-  height: 16px;
+  height: 14.4px;
   overflow: hidden;
   border: 1px solid #3d4f66;
   border-radius: 999px;
@@ -585,23 +579,29 @@ body.settings-open {
 }
 
 .notifications-menu__toggle-on,
+.notifications-menu__toggle-silent,
 .notifications-menu__toggle-off {
   display: inline-flex;
   align-items: center;
-  padding: 0 8px;
-  font-size: 0.62rem;
+  padding: 0 5.4px;
+  font-size: 0.558rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
   color: #7f8fa3;
 }
 
-.notifications-menu__option.is-selected .notifications-menu__toggle-on {
+#notifyMenu .notifications-menu__option.is-on .notifications-menu__toggle-on {
   background: #f7931a;
   color: #0f1419;
 }
 
-.notifications-menu__option:not(.is-selected) .notifications-menu__toggle-off {
+#notifyMenu .notifications-menu__option.is-silent .notifications-menu__toggle-silent {
+  background: #5c6b7c;
+  color: #ffffff;
+}
+
+#notifyMenu .notifications-menu__option.is-off .notifications-menu__toggle-off {
   background: #2d3a4d;
   color: #e7e9ea;
 }
@@ -2168,8 +2168,7 @@ button:disabled {
 
   #settingsPanelLanguage,
   #settingsPanelCurrency,
-  #settingsPanelNotifications,
-  #settingsPanelSounds {
+  #settingsPanelNotifications {
     padding: 0;
   }
 

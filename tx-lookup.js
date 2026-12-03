@@ -215,7 +215,7 @@ function startTxTimeSinceConfirmationTimer(fromDate) {
   AppState.txTimeSinceConfirmationInterval = setInterval(tick, 1000);
 }
 
-function applyTransactionData(data, { silent = false } = {}) {
+function applyTransactionData(data) {
   AppState.currentNetwork = data.network || "bitcoin";
 
   AppDom.txValueBtcEl.textContent = formatAssetAmountLabel(data.outputBtc, {
@@ -279,8 +279,6 @@ function applyTransactionData(data, { silent = false } = {}) {
   AppDom.txEmbeddedDataEl.textContent = data.hasEmbeddedData ? t("yes") : t("no");
   updateTxConfirmationsDisplay(data);
 
-  detectAndPlayTxConfirmationSound(data, { silent });
-
   if (typeof setWatchedTx === "function") {
     if (!data.confirmed && data.network !== "liquid") {
       setWatchedTx(data.txid);
@@ -319,7 +317,7 @@ async function refreshTransactionSilently() {
       return;
     }
 
-    applyTransactionData(data, { silent: true });
+    applyTransactionData(data);
   } catch (err) {
     console.error(err);
   } finally {
@@ -338,7 +336,6 @@ function startTxAutoRefresh() {
 function resetTransactionLookupState() {
   stopTxTimeSinceConfirmationTimer();
   stopTxAutoRefresh();
-  resetTxConfirmationWatchState();
   AppState.currentTxLookup = null;
   AppState.lastAppliedTxData = null;
   if (typeof clearWatchedTx === "function") {

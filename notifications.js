@@ -7,12 +7,15 @@ const NOTIFY_TYPES = [
   "addressNewTx",
 ];
 
+const NOTIFY_MODES = ["off", "on", "silent"];
+const LEGACY_SOUNDS_KEY = "bitcoin-explorer-sounds-enabled";
+
 const DEFAULT_NOTIFY_PREFS = {
-  newBlock: false,
-  difficultyAdjustment: false,
-  halving: false,
-  txConfirmed: false,
-  addressNewTx: false,
+  newBlock: "off",
+  difficultyAdjustment: "off",
+  halving: "off",
+  txConfirmed: "off",
+  addressNewTx: "off",
 };
 
 let notifyPrefs = { ...DEFAULT_NOTIFY_PREFS };
@@ -39,6 +42,27 @@ function ensureNotifyServiceWorker() {
   return notifyServiceWorkerPromise;
 }
 
+function isNotifyMode(value) {
+  return NOTIFY_MODES.includes(value);
+}
+
+function legacySoundsEnabled() {
+  try {
+    const stored = localStorage.getItem(LEGACY_SOUNDS_KEY);
+    if (stored === null) return true;
+    return stored === "true";
+  } catch (err) {
+    console.error(err);
+    return true;
+  }
+}
+
+function notifyModeFromStored(value, audible) {
+  if (isNotifyMode(value)) return value;
+  if (value === true) return audible ? "on" : "silent";
+  return "off";
+}
+
 function loadNotificationPrefs() {
   try {
     const stored = localStorage.getItem(NOTIFY_STORAGE_KEY);
@@ -47,14 +71,19 @@ function loadNotificationPrefs() {
     if (!parsed || typeof parsed !== "object") {
       return { ...DEFAULT_NOTIFY_PREFS };
     }
+    const audible = legacySoundsEnabled();
+    let migrated = false;
     const next = { ...DEFAULT_NOTIFY_PREFS };
     for (const type of NOTIFY_TYPES) {
-      next[type] = Boolean(parsed[type]);
+      if (!isNotifyMode(parsed[type])) migrated = true;
+      next[type] = notifyModeFromStored(parsed[type], audible);
     }
     // Older builds stored address confirmations separately.
-    if (parsed.addressTxConfirmed) {
-      next.txConfirmed = true;
+    if (parsed.addressTxConfirmed && !isNotifyMode(parsed.txConfirmed)) {
+      next.txConfirmed = audible ? "on" : "silent";
+      migrated = true;
     }
+    if (migrated) saveNotificationPrefs(next);
     return next;
   } catch (err) {
     console.error(err);
@@ -74,12 +103,21 @@ function getNotificationPrefs() {
   return { ...notifyPrefs };
 }
 
+function getNotificationMode(type) {
+  const mode = notifyPrefs[type];
+  return isNotifyMode(mode) ? mode : "off";
+}
+
 function isNotificationEnabled(type) {
-  return Boolean(notifyPrefs[type]);
+  return getNotificationMode(type) !== "off";
+}
+
+function isNotificationAudible(type) {
+  return getNotificationMode(type) === "on";
 }
 
 function anyNotificationEnabled() {
-  return NOTIFY_TYPES.some((type) => notifyPrefs[type]);
+  return NOTIFY_TYPES.some((type) => isNotificationEnabled(type));
 }
 
 async function ensureNotificationPermission() {
@@ -96,26 +134,31 @@ async function ensureNotificationPermission() {
   }
 }
 
-async function setNotificationEnabled(type, enabled) {
-  if (!NOTIFY_TYPES.includes(type)) return false;
+async function setNotificationMode(type, mode) {
+  if (!NOTIFY_TYPES.includes(type) || !isNotifyMode(mode)) {
+    return getNotificationMode(type);
+  }
 
-  if (enabled) {
+  const previous = getNotificationMode(type);
+
+  if (mode === "on" || mode === "silent") {
     const granted = await ensureNotificationPermission();
     if (!granted) {
-      notifyPrefs = { ...notifyPrefs, [type]: false };
+      notifyPrefs = { ...notifyPrefs, [type]: "off" };
       saveNotificationPrefs(notifyPrefs);
-      return false;
+      return "off";
     }
   }
 
-  notifyPrefs = { ...notifyPrefs, [type]: Boolean(enabled) };
+  notifyPrefs = { ...notifyPrefs, [type]: mode };
   saveNotificationPrefs(notifyPrefs);
 
-  if (notifyPrefs[type]) {
+  if (previous === "off" && mode !== "off") {
     showAppNotification({
       title: t("notifyTestTitle"),
       body: t("notifyTestBody"),
       tag: "notify-test",
+      sound: mode === "on",
     });
   }
 
@@ -136,8 +179,8 @@ function notificationOptions({ body, tag }) {
   return {
     body: body || "",
     tag: tag || undefined,
-    // Silent toasts are easy to miss on Windows; show a normal banner.
-    silent: false,
+    // The app bell is the only sound. The system notification stays quiet.
+    silent: true,
     renotify: Boolean(tag),
     icon: "favicon.svg",
   };
@@ -306,11 +349,14 @@ function initNotifyHistory() {
   );
 }
 
-function showAppNotification({ title, body, tag }) {
+function showAppNotification({ title, body, tag, sound = false }) {
   if (!isNotificationApiAvailable()) return;
   if (Notification.permission !== "granted") return;
 
   recordShownNotification({ title, body });
+  if (sound && typeof playBellSound === "function") {
+    playBellSound();
+  }
 
   const options = notificationOptions({ body, tag });
 
@@ -387,6 +433,7 @@ function notifyNewBlock(height) {
     title: t("notifyNewBlock"),
     body: t("notifyBodyBlock", { height: formatNotifyHeight(height) }),
     tag: `block-${height}`,
+    sound: isNotificationAudible("newBlock"),
   });
 }
 
@@ -402,6 +449,7 @@ function notifyDifficultyAdjustment(height) {
       height: formatNotifyHeight(retargetHeight),
     }),
     tag: `difficulty-${retargetHeight}`,
+    sound: isNotificationAudible("difficultyAdjustment"),
   });
 }
 
@@ -419,6 +467,7 @@ function notifyHalving(height) {
       subsidy: formatNotifySubsidy(subsidy),
     }),
     tag: `halving-${halvingHeight}`,
+    sound: isNotificationAudible("halving"),
   });
 }
 
@@ -448,6 +497,7 @@ function notifyTxConfirmed(data) {
     title: t("notifyTxConfirmed"),
     body: t("notifyBodyTx", { txid: shortNotifyId(txid) }),
     tag: `tx-confirmed-${txid}`,
+    sound: isNotificationAudible("txConfirmed"),
   });
 }
 
@@ -464,6 +514,7 @@ function notifyAddressNewTx(data) {
     title: t("notifyAddressNewTx"),
     body: t("notifyBodyAddress", { address: shortNotifyId(address) }),
     tag: `addr-new-${address}`,
+    sound: isNotificationAudible("addressNewTx"),
   });
 }
 
@@ -476,6 +527,7 @@ function notifyAddressTxConfirmed(data) {
     title: t("notifyTxConfirmed"),
     body: t("notifyBodyAddress", { address: shortNotifyId(address) }),
     tag: `addr-confirmed-${address}`,
+    sound: isNotificationAudible("txConfirmed"),
   });
 }
 
@@ -523,10 +575,24 @@ function updateNotificationsUi() {
   // toggles may be disabled or have their checked state rewritten.
   document.querySelectorAll("#notifyMenu [data-notify]").forEach((option) => {
     const type = option.dataset.notify;
-    const enabled = Boolean(type && prefs[type]);
-    option.classList.toggle("is-selected", enabled);
-    option.setAttribute("aria-checked", String(enabled));
+    const mode = type ? getNotificationMode(type) : "off";
+    option.classList.remove("is-selected", "is-on", "is-silent", "is-off");
+    option.classList.add(`is-${mode}`);
+    option.dataset.mode = mode;
+    option.setAttribute(
+      "aria-pressed",
+      mode === "on" ? "true" : mode === "silent" ? "mixed" : "false",
+    );
     option.disabled = !supported;
+    const label = option.querySelector(".notifications-menu__label")?.textContent?.trim() || "";
+    const modeLabel = t(
+      mode === "on"
+        ? "notifyToggleOn"
+        : mode === "silent"
+          ? "notifyToggleSilent"
+          : "notifyToggleOff",
+    );
+    if (label) option.setAttribute("aria-label", `${label}: ${modeLabel}`);
   });
 }
 
@@ -541,8 +607,10 @@ window.updateNotificationsUi = updateNotificationsUi;
 window.isNotificationApiAvailable = isNotificationApiAvailable;
 window.getNotificationPrefs = getNotificationPrefs;
 window.isNotificationEnabled = isNotificationEnabled;
+window.isNotificationAudible = isNotificationAudible;
 window.anyNotificationEnabled = anyNotificationEnabled;
-window.setNotificationEnabled = setNotificationEnabled;
+window.getNotificationMode = getNotificationMode;
+window.setNotificationMode = setNotificationMode;
 window.notifyNewBlock = notifyNewBlock;
 window.notifyDifficultyAdjustment = notifyDifficultyAdjustment;
 window.notifyHalving = notifyHalving;
