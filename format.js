@@ -190,6 +190,46 @@ function formatNetworkDifficulty(difficulty) {
   return amountShortener(difficulty, 2);
 }
 
+// Bits through quettabytes, decimal (1000) steps. Largest unit whose value is at least 1.
+const NETWORK_SIZE_UNITS = [
+  { bits: 1, symbol: "b" },
+  { bits: 8, symbol: "B" },
+  { bits: 8e3, symbol: "KB" },
+  { bits: 8e6, symbol: "MB" },
+  { bits: 8e9, symbol: "GB" },
+  { bits: 8e12, symbol: "TB" },
+  { bits: 8e15, symbol: "PB" },
+  { bits: 8e18, symbol: "EB" },
+  { bits: 8e21, symbol: "ZB" },
+  { bits: 8e24, symbol: "YB" },
+  { bits: 8e27, symbol: "RB" },
+  { bits: 8e30, symbol: "QB" },
+];
+
+function formatNetworkSize(bytes) {
+  const byteCount = Number(bytes);
+  if (!Number.isFinite(byteCount) || byteCount < 0) return t("na");
+  if (byteCount === 0) return "0 B";
+
+  const bits = byteCount * 8;
+  let index = 0;
+  for (let i = 0; i < NETWORK_SIZE_UNITS.length; i += 1) {
+    if (bits >= NETWORK_SIZE_UNITS[i].bits) index = i;
+    else break;
+  }
+
+  let amount = bits / NETWORK_SIZE_UNITS[index].bits;
+  if (amount >= 999.5 && index < NETWORK_SIZE_UNITS.length - 1) {
+    index += 1;
+    amount = bits / NETWORK_SIZE_UNITS[index].bits;
+  }
+
+  const rounded = Math.round(amount).toLocaleString(getLocale(), {
+    maximumFractionDigits: 0,
+  });
+  return `${rounded} ${NETWORK_SIZE_UNITS[index].symbol}`;
+}
+
 window.pad2 = pad2;
 window.satsToBtc = satsToBtc;
 window.formatBtc = formatBtc;
@@ -204,3 +244,4 @@ window.amountShortener = amountShortener;
 window.formatHashrate = formatHashrate;
 window.formatFeeRate = formatFeeRate;
 window.formatNetworkDifficulty = formatNetworkDifficulty;
+window.formatNetworkSize = formatNetworkSize;

@@ -580,10 +580,20 @@
     <h1 data-i18n="navNetwork">Network</h1>
     <p class="sub" data-i18n="networkPageSub">Live Bitcoin network statistics</p>
     <div class="stats-grid" id="networkStatsGrid">
-      <article class="stat-card stat-card--wide stat-card--centered">
-        <span class="stat-card__label" data-i18n="statLabelHeight">Block Height</span>
-        <span id="statBlockHeight" class="stat-card__value">Loading...</span>
-      </article>
+      <div class="stats-row stats-row--trio">
+        <article class="stat-card stat-card--centered">
+          <span class="stat-card__label" data-i18n="statLabelSupply">Total Supply</span>
+          <span id="statTotalSupply" class="stat-card__value">Loading...</span>
+        </article>
+        <article class="stat-card stat-card--centered">
+          <span class="stat-card__label" data-i18n="statLabelHeight">Block Height</span>
+          <span id="statBlockHeight" class="stat-card__value">Loading...</span>
+        </article>
+        <article class="stat-card stat-card--centered">
+          <span class="stat-card__label" data-i18n="statLabelNetworkSize">Network Size</span>
+          <span id="statNetworkSize" class="stat-card__value">Loading...</span>
+        </article>
+      </div>
       <div class="stats-row stats-row--duo">
         <article class="stat-card stat-card--centered">
           <span class="stat-card__label" data-i18n="statLabelHalving">Blocks to Halving</span>
@@ -610,16 +620,16 @@
       </div>
       <div class="stats-row stats-row--trio">
         <article class="stat-card stat-card--centered">
-          <span class="stat-card__label" data-i18n="statLabelSupply">Total Supply</span>
-          <span id="statTotalSupply" class="stat-card__value">Loading...</span>
-        </article>
-        <article class="stat-card stat-card--centered">
-          <span class="stat-card__label" data-i18n="statLabelTransactions">Total Transactions</span>
-          <span id="statTotalTransactions" class="stat-card__value">Loading...</span>
+          <span class="stat-card__label" data-i18n="statLabelPending">Pending Transactions</span>
+          <span id="statPendingTransactions" class="stat-card__value">Loading...</span>
         </article>
         <article class="stat-card stat-card--centered">
           <span class="stat-card__label" data-i18n="statLabelAddresses">Non-Zero Addresses</span>
           <span id="statNonZeroAddresses" class="stat-card__value">Loading...</span>
+        </article>
+        <article class="stat-card stat-card--centered">
+          <span class="stat-card__label" data-i18n="statLabelTransactions">Total Transactions</span>
+          <span id="statTotalTransactions" class="stat-card__value">Loading...</span>
         </article>
       </div>
     </div>

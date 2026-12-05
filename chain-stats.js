@@ -7,6 +7,8 @@ const FEAR_GREED_API = "https://api.alternative.me/fng/?limit=1";
 const BLOCKCHAIR_BITCOIN_STATS_URL = "https://api.blockchair.com/bitcoin/stats";
 const BLOCKCHAIN_INFO_TX_TOTAL_URL =
   "https://api.blockchain.info/charts/n-transactions-total?timespan=1year&format=json";
+const BLOCKCHAIN_INFO_CHAIN_SIZE_URL =
+  "https://api.blockchain.info/charts/blocks-size?timespan=1year&format=json";
 const MARKET_METRICS_REFRESH_MS = 60 * 60 * 1000;
 const NON_ZERO_ADDRESSES_REFRESH_MS = 60 * 60 * 1000;
 const LIVE_TX_FLUSH_MS = 1000;
@@ -60,6 +62,7 @@ function loadCachedMarketMetrics() {
       "feeRate",
       "nonZeroAddresses",
       "totalTransactions",
+      "blockchainSize",
       "mempoolTxCount",
     ]);
 
@@ -94,6 +97,7 @@ function saveCachedMarketMetrics() {
           feeRate: mining.feeRate,
           nonZeroAddresses: mining.nonZeroAddresses,
           totalTransactions: mining.totalTransactions,
+          blockchainSize: mining.blockchainSize,
           mempoolTxCount: mining.mempoolTxCount,
         },
         blockHeight: AppState.cachedBlockHeight,
@@ -503,6 +507,15 @@ function formatTotalTransactionCount(count) {
   return formatNonZeroAddressCount(count);
 }
 
+function getDisplayedPendingTransactionCount() {
+  const mempool = Number(AppState.cachedMiningStats.mempoolTxCount);
+  if (!Number.isFinite(mempool) || mempool < 0) return null;
+
+  const live = Number(AppState.cachedMiningStats.liveMempoolTxAdds);
+  const extra = Number.isFinite(live) && live > 0 ? live : 0;
+  return mempool + extra;
+}
+
 function getDisplayedTransactionCount() {
   const confirmed = Number(AppState.cachedMiningStats.totalTransactions);
   if (!Number.isFinite(confirmed) || confirmed <= 0) return null;
@@ -661,6 +674,8 @@ function updateNetworkStats() {
   const supplyBtc = hasHeight ? totalBtcSupplyFromHeight(blockHeight) : null;
   const nonZero = AppState.cachedMiningStats.nonZeroAddresses;
   const totalTxs = getDisplayedTransactionCount();
+  const pendingTxs = getDisplayedPendingTransactionCount();
+  const chainBytes = AppState.cachedMiningStats.blockchainSize;
   const hashrate = AppState.cachedMiningStats.hashrate;
   const feeRate = AppState.cachedMiningStats.feeRate;
   const difficulty = AppState.cachedMiningStats.difficulty;
@@ -705,6 +720,24 @@ function updateNetworkStats() {
     text:
       supplyBtc != null ? `${formatTotalBtcSupply(blockHeight)} BTC` : "",
     value: supplyBtc,
+  });
+  setStatValueOrLoading(AppDom.statNetworkSizeEl, {
+    ready: isFiniteStatValue(chainBytes) && Number(chainBytes) > 0,
+    text:
+      isFiniteStatValue(chainBytes) && Number(chainBytes) > 0
+        ? formatNetworkSize(chainBytes)
+        : "",
+    value:
+      isFiniteStatValue(chainBytes) && Number(chainBytes) > 0
+        ? Number(chainBytes)
+        : null,
+  });
+  setStatValueOrLoading(AppDom.statPendingTransactionsEl, {
+    ready: isFiniteStatValue(pendingTxs) && Number(pendingTxs) >= 0,
+    text: isFiniteStatValue(pendingTxs)
+      ? formatTotalTransactionCount(pendingTxs)
+      : "",
+    value: isFiniteStatValue(pendingTxs) ? Number(pendingTxs) : null,
   });
   setStatValueOrLoading(AppDom.statNonZeroAddressesEl, {
     ready: isFiniteStatValue(nonZero) && Number(nonZero) > 0,
@@ -876,6 +909,20 @@ async function fetchRecommendedFees() {
   }
 }
 
+async function fetchBlockchainSizeFallback() {
+  try {
+    const data = await fetchJson(BLOCKCHAIN_INFO_CHAIN_SIZE_URL);
+    const values = Array.isArray(data?.values) ? data.values : [];
+    const latest = values[values.length - 1];
+    const megabytes = Number(latest?.y);
+    if (Number.isFinite(megabytes) && megabytes > 0) {
+      AppState.cachedMiningStats.blockchainSize = megabytes * 1e6;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
 async function fetchTotalTransactionsFallback() {
   try {
     const data = await fetchJson(BLOCKCHAIN_INFO_TX_TOTAL_URL);
@@ -927,9 +974,16 @@ async function fetchNonZeroAddresses({ force = false } = {}) {
       const data = await fetchJson(BLOCKCHAIR_BITCOIN_STATS_URL);
       const count = Number(data?.data?.hodling_addresses);
       const transactions = Number(data?.data?.transactions);
+      const sizeBytes = Number(data?.data?.blockchain_size);
 
       if (Number.isFinite(count) && count > 0) {
         AppState.cachedMiningStats.nonZeroAddresses = count;
+      }
+
+      if (Number.isFinite(sizeBytes) && sizeBytes > 0) {
+        AppState.cachedMiningStats.blockchainSize = sizeBytes;
+      } else {
+        await fetchBlockchainSizeFallback();
       }
 
       if (Number.isFinite(transactions) && transactions > 0) {
@@ -938,6 +992,7 @@ async function fetchNonZeroAddresses({ force = false } = {}) {
       }
     } catch (err) {
       console.error(err);
+      await fetchBlockchainSizeFallback();
     }
 
     await fetchTotalTransactionsFallback();

@@ -57,6 +57,7 @@ window.AppState = {
     feeRate: null,
     nonZeroAddresses: null,
     totalTransactions: null,
+    blockchainSize: null,
     mempoolTxCount: null,
     liveMempoolTxAdds: 0,
   },

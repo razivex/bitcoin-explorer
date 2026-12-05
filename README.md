@@ -38,17 +38,19 @@ Network and Valuation are dedicated views with a card grid, not hover tooltips. 
 
 | Network cards | Valuation cards |
 |---|---|
-| Block height | Bitcoin price (selected currency) |
-| Blocks to halving | Mayer Multiple |
-| Blocks to difficulty adjustment | MVRV ratio |
-| Hash rate | Fear & Greed |
+| Total supply | Bitcoin price (selected currency) |
+| Block height | Mayer Multiple |
+| Network size | MVRV ratio |
+| Blocks to halving | Fear & Greed |
+| Blocks to difficulty adjustment | |
+| Hash rate | |
 | Fee rate (high priority, sat/vB) | |
 | Difficulty | |
-| Total supply | |
-| Total transactions since genesis | |
+| Pending transactions | |
 | Non-zero balance addresses | |
+| Total transactions since genesis | |
 
-Hashrate and difficulty come from mempool.space `GET /api/v1/mining/hashrate/3d`. The fee rate card uses mempool.space high priority (`fastestFee`) from `GET /api/v1/fees/recommended`. Supply is computed locally from the halving schedule at the current height. Non-zero balance address count and total confirmed transactions since genesis come from Blockchair `GET /bitcoin/stats` (`hodling_addresses` and `transactions`), refreshed at most once per hour. Total transactions fall back to Blockchain.com `GET /charts/n-transactions-total` if Blockchair omits that field. The Total Transactions card starts at confirmed count plus the current mempool size from mempool.space `GET /mempool` (`count`), then ticks up for every unique new mempool transaction from the same WebSocket `track-mempool` feed (and `/mempool/recent` fallback) used by the falling-blocks animation, without the animation's concurrent-block cap.
+Hashrate and difficulty come from mempool.space `GET /api/v1/mining/hashrate/3d`. The fee rate card uses mempool.space high priority (`fastestFee`) from `GET /api/v1/fees/recommended`. Supply is computed locally from the halving schedule at the current height. Network size, non-zero balance address count, and total confirmed transactions since genesis come from Blockchair `GET /bitcoin/stats` (`blockchain_size` in bytes, `hodling_addresses`, and `transactions`), refreshed at most once per hour. Size is shown in the largest unit from bits through quettabytes (for example `788 GB`). If Blockchair omits the size, it falls back to Blockchain.com `GET /charts/blocks-size` (megabytes). Total transactions fall back to Blockchain.com `GET /charts/n-transactions-total` if Blockchair omits that field. The Total Transactions card starts at confirmed count plus the current mempool size from mempool.space `GET /mempool` (`count`), then ticks up for every unique new mempool transaction from the same WebSocket `track-mempool` feed (and `/mempool/recent` fallback) used by the falling-blocks animation, without the animation's concurrent-block cap. Pending Transactions shows that same mempool count, including the live additions. Network size and pending transactions use the same digit roll as the other cards.
 
 Mayer Multiple, MVRV, and Fear & Greed are color coded:
 
@@ -500,7 +502,7 @@ See [Lightning channel lookup](#lightning-channel-lookup), [Lightning address lo
 | [CoinMetrics Community API](https://community-api.coinmetrics.io/) | community-api.coinmetrics.io | MVRV fallback |
 | [bitcoin-data.com API](https://bitcoin-data.com/) | bitcoin-data.com | Primary Mayer and MVRV |
 | [Alternative.me Fear & Greed API](https://alternative.me/crypto/fear-and-greed-index/) | api.alternative.me | Fear & Greed |
-| [Blockchair](https://blockchair.com/api) | api.blockchair.com | Non-zero address count; total transaction count |
+| [Blockchair](https://blockchair.com/api) | api.blockchair.com | Blockchain size, non-zero address count, total transaction count |
 | Web Crypto API | Browser | SHA-256 for scripthash |
 | Web Audio API | Browser | Notification bell |
 | Notifications API | Browser | Optional block / transaction alerts |
