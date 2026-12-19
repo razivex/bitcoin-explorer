@@ -66,6 +66,8 @@ window.AppState = {
   cachedMarketMetrics: {
     mayerMultiple: null,
     mvrv: null,
+    cvdd: null,
+    pcvdd: null,
     fearGreed: null,
     fearGreedLabel: null,
   },

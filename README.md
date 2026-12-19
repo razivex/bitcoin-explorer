@@ -24,7 +24,7 @@ Confirmed history can be exported to Excel (`.xlsx`). Addresses and pubkeys can 
 |---|---|
 | **Bitcoin logo** | Returns to the main search view (clears the search, hides results — same idea as opening the app fresh). |
 | **Network** | Opens a full page of live chain stats as cards (height, hashrate, high-priority fee rate, difficulty, blocks to adjustment/halving, supply, non-zero addresses). |
-| **Valuation** | Opens a full page of market metrics as cards (Bitcoin price ticking from live exchange quotes, Mayer Multiple, MVRV, Fear & Greed). |
+| **Valuation** | Opens a full page of market metrics as cards (Bitcoin price ticking from live exchange quotes, Mayer Multiple, MVRV, PCVDD Ratio, Fear & Greed). |
 | **Notifications (bell)** | Opens a list of the last five alerts. |
 | **Settings (gear)** | Language, display currency, browser notifications, and About. |
 
@@ -41,8 +41,8 @@ Network and Valuation are dedicated views with a card grid, not hover tooltips. 
 | Block height | Bitcoin price (selected currency) |
 | Blocks to halving | Mayer Multiple |
 | Blocks to next Difficulty | MVRV ratio |
-| Hash rate | Fear & Greed |
-| Difficulty | |
+| Hash rate | PCVDD ratio |
+| Difficulty | Fear & Greed |
 | Pending transactions | |
 | Fee rate (high priority, sat/vB) | |
 | Total transactions since genesis | |
@@ -60,7 +60,15 @@ Mayer Multiple, MVRV, and Fear & Greed are color coded:
 | Yellow | Neutral (Mayer 1 to 2.4, MVRV 1 to 3.7, Neutral) |
 | Red | Expensive / overvalued (Mayer > 2.4, MVRV > 3.7, Greed) |
 
-Market metrics are cached in `localStorage` for an hour so reloads and rate limits hurt less.
+PCVDD Ratio is the current Bitcoin price in USD divided by CVDD (Cumulative Value Days Destroyed), shown like `2.45`. It refreshes on the same hourly market-metrics pass as Mayer Multiple, MVRV, and Fear & Greed, using the USD price at that moment. Mayer Multiple, MVRV, PCVDD, and Fear & Greed share one row under the price card. Its colors are separate from MVRV:
+
+| Color | PCVDD Ratio |
+|---|---|
+| Green | 1.25 or below |
+| Yellow | Above 1.25 and below 3 |
+| Red | 3 or above |
+
+Market metrics are cached in `localStorage` for an hour so reloads and rate limits hurt less. The price card still ticks from the live exchange quote. PCVDD stays on the hourly value until the next market-metrics refresh.
 
 ### Settings and About
 
@@ -312,7 +320,7 @@ Address and transaction alerts follow favorites, not whichever result is open. M
 | Auto-refresh | 10 s | Re-fetch address or tx data quietly |
 | Block height | 10 s | Tip, difficulty/halving countdown, supply, hashrate, difficulty |
 | Live fiat price | 1 s | Exchange ticker for USD/BRL, only while Valuation or an address fiat line is visible (paused when the tab is hidden) |
-| Market metrics | 1 h | Mayer Multiple, MVRV, Fear & Greed |
+| Market metrics | 1 h | Mayer Multiple, MVRV, CVDD, Fear & Greed |
 | Time since last tx | 1 s | Address lookup elapsed counter |
 | Time since confirmation | 1 s | Tx lookup elapsed counter |
 | Confirmations | 10 s | Confirmation count as blocks come in |
@@ -500,7 +508,8 @@ See [Lightning channel lookup](#lightning-channel-lookup), [Lightning address lo
 | [Coinbase API](https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproductticker) | api.coinbase.com | Live USD/BRL spot fallback |
 | [CoinGecko API](https://www.coingecko.com/en/api) | api.coingecko.com | Last-resort BRL/USD, Mayer fallback |
 | [CoinMetrics Community API](https://community-api.coinmetrics.io/) | community-api.coinmetrics.io | MVRV fallback |
-| [bitcoin-data.com API](https://bitcoin-data.com/) | bitcoin-data.com | Primary Mayer and MVRV |
+| [bitcoin-data.com API](https://bitcoin-data.com/) | bitcoin-data.com | Primary Mayer and MVRV; CVDD fallback |
+| [Bitview](https://bitview.space/) | bitview.space | CVDD (USD) for the PCVDD ratio |
 | [Alternative.me Fear & Greed API](https://alternative.me/crypto/fear-and-greed-index/) | api.alternative.me | Fear & Greed |
 | [Blockchair](https://blockchair.com/api) | api.blockchair.com | Blockchain size, non-zero address count, total transaction count |
 | Web Crypto API | Browser | SHA-256 for scripthash |
@@ -535,6 +544,7 @@ Mayer Multiple and MVRV start at bitcoin-data.com. If that is down or rate limit
 |---|---|---|
 | Mayer Multiple | bitcoin-data.com | CoinGecko 200-day SMA computed locally |
 | MVRV Ratio | bitcoin-data.com | CoinMetrics `CapMVRVCur` |
+| CVDD | Bitview `cvdd` day series | bitcoin-data.com `/cvdd/latest` (a lower series; the ratio and its color shift if this fallback is used) |
 | Fear & Greed | Alternative.me | none |
 
 ## Author

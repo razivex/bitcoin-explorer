@@ -138,6 +138,7 @@ window.AppDom = {
   statDifficultyEl: document.getElementById("statDifficulty"),
   statMayerMultipleEl: document.getElementById("statMayerMultiple"),
   statMvrvEl: document.getElementById("statMvrv"),
+  statPcvddEl: document.getElementById("statPcvdd"),
   statFearGreedEl: document.getElementById("statFearGreed"),
   statBitcoinPriceEl: document.getElementById("statBitcoinPrice"),
 };

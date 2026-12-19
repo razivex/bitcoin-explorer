@@ -3,6 +3,7 @@ const COINGECKO_MAYER_CHART_URL =
 const COINMETRICS_MVRV_URL =
   "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur&frequency=1d&page_size=1";
 const BITCOIN_DATA_API = "https://bitcoin-data.com/api/v1";
+const BITVIEW_CVDD_URL = "https://bitview.space/api/series/cvdd/day1/latest";
 const FEAR_GREED_API = "https://api.alternative.me/fng/?limit=1";
 const BLOCKCHAIR_BITCOIN_STATS_URL = "https://api.blockchair.com/bitcoin/stats";
 const BLOCKCHAIN_INFO_TX_TOTAL_URL =
@@ -21,6 +22,8 @@ const MAYER_CHEAP_MAX = 1;
 const MAYER_NEUTRAL_MAX = 2.4;
 const MVRV_CHEAP_MAX = 1;
 const MVRV_NEUTRAL_MAX = 3.7;
+const PCVDD_CHEAP_MAX = 1.25;
+const PCVDD_EXPENSIVE_MIN = 3;
 const FEAR_GREED_NEUTRAL_MIN = 45;
 const FEAR_GREED_NEUTRAL_MAX = 55;
 const FEAR_GREED_CHEAP_LABELS = new Set(["Extreme Fear", "Fear"]);
@@ -49,6 +52,8 @@ function loadCachedMarketMetrics() {
       applyCachedNumericFields(AppState.cachedMarketMetrics, metrics, [
         "mayerMultiple",
         "mvrv",
+        "cvdd",
+        "pcvdd",
         "fearGreed",
       ]);
       if (typeof metrics.fearGreedLabel === "string" && metrics.fearGreedLabel) {
@@ -161,6 +166,37 @@ function getMvrvTone(value) {
   if (num < MVRV_CHEAP_MAX) return "cheap";
   if (num <= MVRV_NEUTRAL_MAX) return "neutral";
   return "expensive";
+}
+
+function readUsdBitcoinPrice() {
+  if (typeof parseFiatPrice !== "function") return 0;
+  return parseFiatPrice(AppState.cachedPrices, "USD");
+}
+
+async function snapshotPcvddRatio() {
+  try {
+    const value = await fetchExchangeTickerPrice("USD");
+    if (Number.isFinite(value) && value > 0) {
+      AppState.cachedPrices.USD = value;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+
+  const cvdd = Number(AppState.cachedMarketMetrics.cvdd);
+  const usd = readUsdBitcoinPrice();
+  if (!Number.isFinite(cvdd) || cvdd <= 0) return;
+  if (!Number.isFinite(usd) || usd <= 0) return;
+  AppState.cachedMarketMetrics.pcvdd = usd / cvdd;
+}
+
+// Green at or below 1.25, yellow above 1.25 and below 3, red at 3 and above.
+function getPcvddTone(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return null;
+  if (num <= PCVDD_CHEAP_MAX) return "cheap";
+  if (num >= PCVDD_EXPENSIVE_MIN) return "expensive";
+  return "neutral";
 }
 
 function getFearGreedTone() {
@@ -780,6 +816,14 @@ function updateValuationStats() {
     value: hasMvrv ? Number(mvrv) : null,
     tone: hasMvrv ? getMvrvTone(mvrv) : null,
   });
+  const pcvdd = AppState.cachedMarketMetrics.pcvdd;
+  const hasPcvdd = isFiniteStatValue(pcvdd) && Number(pcvdd) > 0;
+  setStatValueOrLoading(AppDom.statPcvddEl, {
+    ready: hasPcvdd,
+    text: hasPcvdd ? formatMetric(pcvdd) : "",
+    value: hasPcvdd ? Number(pcvdd) : null,
+    tone: hasPcvdd ? getPcvddTone(pcvdd) : null,
+  });
   setStatValueOrLoading(AppDom.statFearGreedEl, {
     ready: hasFearGreed,
     text: hasFearGreed ? formatFearGreedValue() : "",
@@ -840,6 +884,30 @@ async function fetchMvrvRatio() {
   }
 }
 
+async function fetchCvdd() {
+  try {
+    const data = await fetchJson(BITVIEW_CVDD_URL);
+    const value = Number(data);
+    if (Number.isFinite(value) && value > 0) {
+      AppState.cachedMarketMetrics.cvdd = value;
+      return;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+
+  // Lower, non-Woo series. Used only when Bitview is unavailable.
+  try {
+    const data = await fetchJson(`${BITCOIN_DATA_API}/cvdd/latest`);
+    const value = Number(data?.cvdd);
+    if (Number.isFinite(value) && value > 0) {
+      AppState.cachedMarketMetrics.cvdd = value;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
 async function fetchFearGreedIndex() {
   try {
     const data = await fetchJson(FEAR_GREED_API);
@@ -859,8 +927,10 @@ async function fetchMarketMetrics() {
   await Promise.all([
     fetchMayerMultiple(),
     fetchMvrvRatio(),
+    fetchCvdd(),
     fetchFearGreedIndex(),
   ]);
+  await snapshotPcvddRatio();
   saveCachedMarketMetrics();
   updateBlockHeightTooltip();
 }
