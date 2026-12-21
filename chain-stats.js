@@ -18,6 +18,7 @@ let mempoolSnapshotReady = false;
 const MARKET_METRICS_CACHE_KEY = "bitcoinExplorer.marketMetrics";
 let lastNonZeroAddressesFetchAt = 0;
 let blockHeightWatchReady = false;
+let blockHeightFetchInFlight = false;
 const MAYER_CHEAP_MAX = 1;
 const MAYER_NEUTRAL_MAX = 2.4;
 const MVRV_CHEAP_MAX = 1;
@@ -1072,8 +1073,10 @@ async function fetchNonZeroAddresses({ force = false } = {}) {
 }
 
 async function fetchBlockHeight() {
+  if (blockHeightFetchInFlight) return;
+  blockHeightFetchInFlight = true;
   try {
-    const [height] = await Promise.all([
+    const [heightText] = await Promise.all([
       fetchMempoolText("/blocks/tip/height", {
         validate: (value) => /^\d+$/.test(value),
       }),
@@ -1082,22 +1085,35 @@ async function fetchBlockHeight() {
       fetchNonZeroAddresses(),
     ]);
 
-    const previousHeight = AppState.cachedBlockHeight;
-    AppState.cachedBlockHeight = height;
-    if (
-      blockHeightWatchReady &&
-      previousHeight != null &&
-      Number.isFinite(Number(previousHeight)) &&
-      Number.isFinite(Number(height)) &&
-      Number(height) > Number(previousHeight)
-    ) {
-      if (typeof onBlockHeightAdvanced === "function") {
-        onBlockHeightAdvanced(previousHeight, height);
-      } else if (typeof notifyNewBlock === "function") {
-        notifyNewBlock(height);
+    const nextHeight = Number(heightText);
+    const previousRaw = AppState.cachedBlockHeight;
+    const previousHeight = Number(previousRaw);
+    const hadPrevious =
+      previousRaw != null && Number.isFinite(previousHeight);
+    // A slower mirror can answer after the tip already moved. Applying that
+    // older height makes the next current tip look like another new block.
+    const acceptHeight =
+      Number.isFinite(nextHeight) &&
+      (!hadPrevious || nextHeight >= previousHeight);
+
+    if (acceptHeight) {
+      AppState.cachedBlockHeight = nextHeight;
+      if (
+        blockHeightWatchReady &&
+        hadPrevious &&
+        nextHeight > previousHeight
+      ) {
+        if (typeof onBlockHeightAdvanced === "function") {
+          onBlockHeightAdvanced(previousHeight, nextHeight);
+        } else if (typeof notifyNewBlock === "function") {
+          notifyNewBlock(nextHeight);
+        }
       }
     }
-    blockHeightWatchReady = true;
+
+    if (hadPrevious || Number.isFinite(nextHeight)) {
+      blockHeightWatchReady = true;
+    }
     saveCachedMarketMetrics();
     updateBlockHeightTooltip();
     if (AppDom.txResultEl.classList.contains("show")) {
@@ -1105,6 +1121,8 @@ async function fetchBlockHeight() {
     }
   } catch (err) {
     console.error(err);
+  } finally {
+    blockHeightFetchInFlight = false;
   }
 }
 

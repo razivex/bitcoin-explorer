@@ -424,15 +424,20 @@ function formatNotifySubsidy(subsidyBtc) {
   return value.toLocaleString(locale, { maximumFractionDigits: 8 });
 }
 
+let lastNotifiedBlockHeight = null;
 let lastNotifiedDifficultyHeight = null;
 let lastNotifiedHalvingHeight = null;
 
 function notifyNewBlock(height) {
   if (!isNotificationEnabled("newBlock")) return;
+  const blockHeight = Number(height);
+  if (!Number.isFinite(blockHeight)) return;
+  if (lastNotifiedBlockHeight === blockHeight) return;
+  lastNotifiedBlockHeight = blockHeight;
   showAppNotification({
     title: t("notifyNewBlock"),
-    body: t("notifyBodyBlock", { height: formatNotifyHeight(height) }),
-    tag: `block-${height}`,
+    body: t("notifyBodyBlock", { height: formatNotifyHeight(blockHeight) }),
+    tag: `block-${blockHeight}`,
     sound: isNotificationAudible("newBlock"),
   });
 }

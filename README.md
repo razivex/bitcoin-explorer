@@ -303,7 +303,7 @@ The only sound in the app is the notification bell. It plays when a notification
 
 Each type in Settings → Notifications has its own ON / Silent / OFF control: new block, difficulty adjustment, halving, transaction confirmed, and new address transaction. The choice is stored in `localStorage`. The bell in the nav opens a list of the last five alerts.
 
-Address and transaction alerts follow favorites, not whichever result is open. Mark an address or transaction from its actions menu (star). A new transaction on a favorite Bitcoin address, a confirmation on that address, or confirmation of a favorite transaction raises the matching alert even after you look up something else. New-block, difficulty-adjustment, and halving notifications are global. The open result still updates live. Silent payments and Liquid lookups can be favorited, but they do not raise these chain alerts.
+Address and transaction alerts follow favorites, not whichever result is open. Mark an address or transaction from its actions menu (star). A new transaction on a favorite Bitcoin address, a confirmation on that address, or confirmation of a favorite transaction raises the matching alert even after you look up something else. New-block, difficulty-adjustment, and halving notifications are global. Each block height, difficulty retarget, halving, favorite confirmation, and new favorite-address transaction is sent once. A slower API response cannot move the tip or a favorite's chain count backward, so the same event is not announced again when the current value returns. The open result still updates live. Silent payments and Liquid lookups can be favorited, but they do not raise these chain alerts.
 
 ### Exposed public key
 

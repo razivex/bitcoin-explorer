@@ -698,14 +698,16 @@ function connectMempoolWebSocket() {
   clearWsConnectTimer();
 
   if (mempoolSocket) {
-    mempoolSocket.close();
+    const previous = mempoolSocket;
     mempoolSocket = null;
+    previous.close();
   }
 
   const wsUrl = getCurrentWsUrl();
+  let socket;
 
   try {
-    mempoolSocket = new WebSocket(wsUrl);
+    socket = new WebSocket(wsUrl);
   } catch (err) {
     console.error(err);
     rotateWsProvider();
@@ -713,39 +715,45 @@ function connectMempoolWebSocket() {
     return;
   }
 
+  mempoolSocket = socket;
+
   wsConnectTimer = window.setTimeout(() => {
-    if (mempoolSocket?.readyState !== WebSocket.OPEN) {
-      mempoolSocket?.close();
-      rotateWsProvider();
-      scheduleReconnect({ rotateProvider: false });
-    }
+    if (socket.readyState === WebSocket.OPEN) return;
+    if (mempoolSocket === socket) mempoolSocket = null;
+    socket.close();
+    rotateWsProvider();
+    scheduleReconnect({ rotateProvider: false });
   }, WS_CONNECT_TIMEOUT_MS);
 
-  mempoolSocket.addEventListener("open", () => {
+  socket.addEventListener("open", () => {
+    if (mempoolSocket !== socket) return;
     clearWsConnectTimer();
-    mempoolSocket.send(JSON.stringify({ action: "init" }));
-    mempoolSocket.send(
+    socket.send(JSON.stringify({ action: "init" }));
+    socket.send(
       JSON.stringify({ action: "want", data: ["blocks"] }),
     );
-    mempoolSocket.send(JSON.stringify({ "track-mempool": true }));
+    socket.send(JSON.stringify({ "track-mempool": true }));
     syncFavoriteSubscriptions();
     sendTxWatchSubscription();
   });
 
-  mempoolSocket.addEventListener("message", (event) => {
+  socket.addEventListener("message", (event) => {
+    if (mempoolSocket !== socket) return;
     const message = parseSocketMessage(event.data);
     if (!message) return;
     handleSocketMessage(message);
   });
 
-  mempoolSocket.addEventListener("close", () => {
+  socket.addEventListener("close", () => {
+    if (mempoolSocket !== socket) return;
     clearWsConnectTimer();
     mempoolSocket = null;
     scheduleReconnect();
   });
 
-  mempoolSocket.addEventListener("error", () => {
-    mempoolSocket?.close();
+  socket.addEventListener("error", () => {
+    if (mempoolSocket !== socket) return;
+    socket.close();
   });
 }
 

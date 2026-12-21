@@ -192,6 +192,7 @@ function ensureFavoriteAddressState(id) {
       chainTxCount: 0,
       mempoolTxCount: 0,
       lastConfirmedTxId: null,
+      notifiedMempoolTxIds: new Set(),
       inFlight: false,
       pending: false,
     };
@@ -214,6 +215,33 @@ function ensureFavoriteTxState(id) {
   return state;
 }
 
+const NOTIFIED_MEMPOOL_TX_LIMIT = 100;
+
+function rememberNotifiedMempoolTxs(state, txids) {
+  for (const txid of txids) {
+    if (txid) state.notifiedMempoolTxIds.add(txid);
+  }
+  const extra = state.notifiedMempoolTxIds.size - NOTIFIED_MEMPOOL_TX_LIMIT;
+  if (extra <= 0) return;
+  const oldest = state.notifiedMempoolTxIds.values();
+  for (let index = 0; index < extra; index += 1) {
+    const next = oldest.next();
+    if (next.done) break;
+    state.notifiedMempoolTxIds.delete(next.value);
+  }
+}
+
+async function fetchFavoriteMempoolTxIds(data) {
+  const key = data?.watchTarget?.queryKey;
+  if (!key || data.network !== "bitcoin") return null;
+  const base = data.watchTarget.mode === "pubkey" ? "scripthash" : "address";
+  const txs = await fetchMempoolJson(
+    `/${base}/${encodeURIComponent(key)}/txs/mempool`,
+  );
+  if (!Array.isArray(txs)) return [];
+  return txs.map((tx) => tx?.txid).filter(Boolean);
+}
+
 async function refreshFavoriteAddress(entry) {
   if (!entry || !isStoredFavorite("addresses", entry.id)) return;
   if (!isWatchableFavoriteAddress(entry)) return;
@@ -230,34 +258,63 @@ async function refreshFavoriteAddress(entry) {
     const data = await loadAddressData(entry.displayValue);
     if (!isStoredFavorite("addresses", entry.id)) return;
 
-    const chainTxCount = data.txCount;
-    const mempoolTxCount = data.mempoolTxCount;
+    const chainTxCount = Number(data.txCount);
+    const mempoolTxCount = Number(data.mempoolTxCount);
     const lastConfirmedTxId = data.lastConfirmedTxId;
+    if (!Number.isFinite(chainTxCount) || !Number.isFinite(mempoolTxCount)) {
+      return;
+    }
 
-    if (state.initialized) {
-      const newConfirmed =
-        chainTxCount > state.chainTxCount ||
-        (lastConfirmedTxId && lastConfirmedTxId !== state.lastConfirmedTxId);
-      const newUnconfirmed = mempoolTxCount > state.mempoolTxCount;
+    // A lagging mirror can report an older chain count. Applying it makes
+    // the next current count look like a new confirmation.
+    if (state.initialized && chainTxCount < state.chainTxCount) return;
 
-      if (newConfirmed && typeof notifyAddressTxConfirmed === "function") {
-        notifyAddressTxConfirmed({
-          addressData: { address: entry.displayValue },
-          lookupMode: entry.mode,
-          silentPayment: false,
-        });
-      } else if (newUnconfirmed && typeof notifyAddressNewTx === "function") {
-        notifyAddressNewTx({
-          addressData: { address: entry.displayValue },
-          lookupMode: entry.mode,
-          silentPayment: false,
-        });
-      }
+    let mempoolTxIds = null;
+    try {
+      mempoolTxIds = await fetchFavoriteMempoolTxIds(data);
+    } catch (err) {
+      console.error(err);
+    }
+    if (!isStoredFavorite("addresses", entry.id)) return;
+    if (state.initialized && chainTxCount < state.chainTxCount) return;
+
+    const chainIncreased =
+      state.initialized && chainTxCount > state.chainTxCount;
+    const unseenMempoolTxIds = Array.isArray(mempoolTxIds)
+      ? mempoolTxIds.filter((txid) => !state.notifiedMempoolTxIds.has(txid))
+      : [];
+    const mempoolIncreased =
+      mempoolTxIds === null &&
+      state.initialized &&
+      mempoolTxCount > state.mempoolTxCount;
+
+    if (chainIncreased && typeof notifyAddressTxConfirmed === "function") {
+      notifyAddressTxConfirmed({
+        addressData: { address: entry.displayValue },
+        lookupMode: entry.mode,
+        silentPayment: false,
+      });
+    } else if (
+      state.initialized &&
+      (unseenMempoolTxIds.length > 0 || mempoolIncreased) &&
+      typeof notifyAddressNewTx === "function"
+    ) {
+      notifyAddressNewTx({
+        addressData: { address: entry.displayValue },
+        lookupMode: entry.mode,
+        silentPayment: false,
+      });
+    }
+
+    if (Array.isArray(mempoolTxIds)) {
+      rememberNotifiedMempoolTxs(state, mempoolTxIds);
     }
 
     state.initialized = true;
     state.chainTxCount = chainTxCount;
-    state.mempoolTxCount = mempoolTxCount;
+    if (Array.isArray(mempoolTxIds) || mempoolTxCount >= state.mempoolTxCount) {
+      state.mempoolTxCount = mempoolTxCount;
+    }
     state.lastConfirmedTxId = lastConfirmedTxId;
   } catch (err) {
     console.error(err);
@@ -291,16 +348,15 @@ async function refreshFavoriteTransaction(entry) {
     if (!isStoredFavorite("transactions", entry.id)) return;
 
     const confirmed = Boolean(data.confirmed);
-    if (state.initialized && confirmed && !state.confirmed) {
+    if (!state.initialized) {
+      state.initialized = true;
+      state.confirmed = confirmed;
+    } else if (confirmed && !state.confirmed) {
       state.confirmed = true;
       if (typeof notifyTxConfirmed === "function") {
         notifyTxConfirmed({ txid: entry.id });
       }
-    } else {
-      state.initialized = true;
-      state.confirmed = confirmed;
     }
-    state.initialized = true;
   } catch (err) {
     console.error(err);
   } finally {
