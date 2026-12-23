@@ -69,6 +69,24 @@
         <ul id="notifyHistoryList" class="notify-history__list" role="listbox" hidden></ul>
       </div>
       <button
+        id="favoritesToggleBtn"
+        class="settings-toggle"
+        type="button"
+        data-i18n="favorites"
+        data-i18n-attr="aria-label"
+        data-i18n-title="favorites"
+        aria-label="Favorites"
+        title="Favorites"
+        aria-pressed="false"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+        aria-controls="favoritesOverlay"
+      >
+        <svg class="settings-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+        </svg>
+      </button>
+      <button
         id="settingsToggleBtn"
         class="settings-toggle"
         type="button"
@@ -672,6 +690,57 @@
       <a href="https://github.com/razivex" target="_blank" rel="noopener noreferrer">@razivex</a>
     </p>
   </main>
+
+  <div id="favoritesOverlay" class="settings-overlay" hidden>
+    <div
+      id="favoritesView"
+      class="card settings-view stats-view"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="favoritesTitle"
+      tabindex="-1"
+    >
+      <div class="settings-view__header">
+        <h1 id="favoritesTitle" data-i18n="favorites">Favorites</h1>
+        <button
+          id="favoritesCloseBtn"
+          class="settings-view__close"
+          type="button"
+          data-i18n="aboutClose"
+          data-i18n-attr="aria-label"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+      <div class="settings-menu" data-i18n="favorites" data-i18n-attr="aria-label" aria-label="Favorites">
+        <nav class="settings-menu__nav" role="tablist" aria-orientation="vertical">
+          <button class="settings-menu__nav-item is-active" type="button" role="tab" data-favorites-panel="address" aria-selected="true">
+            <span class="settings-menu__label" data-i18n="favoritesAddresses">Addresses</span>
+            <span class="settings-menu__value" data-favorites-count="address">0</span>
+          </button>
+          <button class="settings-menu__nav-item" type="button" role="tab" data-favorites-panel="transaction" aria-selected="false">
+            <span class="settings-menu__label" data-i18n="favoritesTransactions">Transactions</span>
+            <span class="settings-menu__value" data-favorites-count="transaction">0</span>
+          </button>
+          <button class="settings-menu__nav-item" type="button" role="tab" data-favorites-panel="channel" aria-selected="false">
+            <span class="settings-menu__label" data-i18n="favoritesChannels">Channels</span>
+            <span class="settings-menu__value" data-favorites-count="channel">0</span>
+          </button>
+          <button class="settings-menu__nav-item" type="button" role="tab" data-favorites-panel="invoice" aria-selected="false">
+            <span class="settings-menu__label" data-i18n="favoritesInvoices">Invoices</span>
+            <span class="settings-menu__value" data-favorites-count="invoice">0</span>
+          </button>
+        </nav>
+        <div class="settings-menu__panels">
+          <section class="settings-menu__panel favorites-panel">
+            <p id="favoritesFormError" class="favorites-form-error" hidden></p>
+            <ul id="favoritesList" class="favorites-list"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="settingsOverlay" class="settings-overlay" hidden>
   <div

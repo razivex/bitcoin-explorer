@@ -174,6 +174,32 @@ const translations = {
     fearGreedExtremeGreed: "Extreme Greed",
     socialLinks: "Social links",
     settings: "Settings",
+    favorites: "Favorites",
+    favoritesAddresses: "Addresses",
+    favoritesTransactions: "Transactions",
+    favoritesChannels: "Channels",
+    favoritesInvoices: "Invoices",
+    favoritesLightning: "Lightning",
+    favoritesAdd: "Add",
+    favoritesRename: "Rename",
+    favoritesEdit: "Edit",
+    favoritesDelete: "Delete",
+    favoritesSave: "Save",
+    favoritesCancel: "Cancel",
+    favoritesEmpty: "No favorites in this category.",
+    favoritesNameAddress: "Favorite Address #{n}",
+    favoritesNameTransaction: "Favorite Transaction #{n}",
+    favoritesNameChannel: "Favorite Channel #{n}",
+    favoritesNameInvoice: "Favorite Invoice #{n}",
+    favoritesNameLightning: "Favorite Lightning Address #{n}",
+    favoritesErrorEmpty: "Enter a value first.",
+    favoritesErrorInvalid: "That value does not match this category.",
+    favoritesErrorDuplicate: "That favorite is already saved.",
+    favoritesPlaceholderAddress: "Address or public key",
+    favoritesPlaceholderTransaction: "Transaction id",
+    favoritesPlaceholderChannel: "Channel id",
+    favoritesPlaceholderInvoice: "BOLT11 invoice",
+    favoritesPlaceholderLightning: "name@domain",
     settingsPageSub: "Language, currency, notifications, and about",
     language: "Language",
     currency: "Currency",
@@ -440,6 +466,32 @@ const translations = {
     fearGreedExtremeGreed: "Ganância Extrema",
     socialLinks: "Links sociais",
     settings: "Configurações",
+    favorites: "Favoritos",
+    favoritesAddresses: "Endereços",
+    favoritesTransactions: "Transações",
+    favoritesChannels: "Canais",
+    favoritesInvoices: "Faturas",
+    favoritesLightning: "Lightning",
+    favoritesAdd: "Adicionar",
+    favoritesRename: "Renomear",
+    favoritesEdit: "Editar",
+    favoritesDelete: "Excluir",
+    favoritesSave: "Salvar",
+    favoritesCancel: "Cancelar",
+    favoritesEmpty: "Nenhum favorito nesta categoria.",
+    favoritesNameAddress: "Endereço favorito #{n}",
+    favoritesNameTransaction: "Transação favorita #{n}",
+    favoritesNameChannel: "Canal favorito #{n}",
+    favoritesNameInvoice: "Fatura favorita #{n}",
+    favoritesNameLightning: "Endereço Lightning favorito #{n}",
+    favoritesErrorEmpty: "Informe um valor primeiro.",
+    favoritesErrorInvalid: "Esse valor não corresponde a esta categoria.",
+    favoritesErrorDuplicate: "Esse favorito já está salvo.",
+    favoritesPlaceholderAddress: "Endereço ou chave pública",
+    favoritesPlaceholderTransaction: "ID da transação",
+    favoritesPlaceholderChannel: "ID do canal",
+    favoritesPlaceholderInvoice: "Fatura BOLT11",
+    favoritesPlaceholderLightning: "nome@dominio",
     settingsPageSub: "Idioma, moeda, notificações e sobre",
     language: "Idioma",
     currency: "Moeda",
@@ -709,6 +761,32 @@ const translations = {
     fearGreedExtremeGreed: "Codicia extrema",
     socialLinks: "Enlaces sociales",
     settings: "Ajustes",
+    favorites: "Favoritos",
+    favoritesAddresses: "Direcciones",
+    favoritesTransactions: "Transacciones",
+    favoritesChannels: "Canales",
+    favoritesInvoices: "Facturas",
+    favoritesLightning: "Lightning",
+    favoritesAdd: "Añadir",
+    favoritesRename: "Renombrar",
+    favoritesEdit: "Editar",
+    favoritesDelete: "Eliminar",
+    favoritesSave: "Guardar",
+    favoritesCancel: "Cancelar",
+    favoritesEmpty: "Ningún favorito en esta categoría.",
+    favoritesNameAddress: "Dirección favorita #{n}",
+    favoritesNameTransaction: "Transacción favorita #{n}",
+    favoritesNameChannel: "Canal favorito #{n}",
+    favoritesNameInvoice: "Factura favorita #{n}",
+    favoritesNameLightning: "Dirección Lightning favorita #{n}",
+    favoritesErrorEmpty: "Introduce un valor primero.",
+    favoritesErrorInvalid: "Ese valor no corresponde a esta categoría.",
+    favoritesErrorDuplicate: "Ese favorito ya está guardado.",
+    favoritesPlaceholderAddress: "Dirección o clave pública",
+    favoritesPlaceholderTransaction: "ID de transacción",
+    favoritesPlaceholderChannel: "ID del canal",
+    favoritesPlaceholderInvoice: "Factura BOLT11",
+    favoritesPlaceholderLightning: "nombre@dominio",
     settingsPageSub: "Idioma, moneda, notificaciones y acerca de",
     language: "Idioma",
     currency: "Moneda",
@@ -978,6 +1056,32 @@ const translations = {
     fearGreedExtremeGreed: "Avidité extrême",
     socialLinks: "Liens sociaux",
     settings: "Paramètres",
+    favorites: "Favoris",
+    favoritesAddresses: "Adresses",
+    favoritesTransactions: "Transactions",
+    favoritesChannels: "Canaux",
+    favoritesInvoices: "Factures",
+    favoritesLightning: "Lightning",
+    favoritesAdd: "Ajouter",
+    favoritesRename: "Renommer",
+    favoritesEdit: "Modifier",
+    favoritesDelete: "Supprimer",
+    favoritesSave: "Enregistrer",
+    favoritesCancel: "Annuler",
+    favoritesEmpty: "Aucun favori dans cette catégorie.",
+    favoritesNameAddress: "Adresse favorite #{n}",
+    favoritesNameTransaction: "Transaction favorite #{n}",
+    favoritesNameChannel: "Canal favori #{n}",
+    favoritesNameInvoice: "Facture favorite #{n}",
+    favoritesNameLightning: "Adresse Lightning favorite #{n}",
+    favoritesErrorEmpty: "Saisissez d'abord une valeur.",
+    favoritesErrorInvalid: "Cette valeur ne correspond pas à cette catégorie.",
+    favoritesErrorDuplicate: "Ce favori est déjà enregistré.",
+    favoritesPlaceholderAddress: "Adresse ou clé publique",
+    favoritesPlaceholderTransaction: "Identifiant de transaction",
+    favoritesPlaceholderChannel: "Identifiant du canal",
+    favoritesPlaceholderInvoice: "Facture BOLT11",
+    favoritesPlaceholderLightning: "nom@domaine",
     settingsPageSub: "Langue, devise, notifications et à propos",
     language: "Langue",
     currency: "Devise",
@@ -1247,6 +1351,32 @@ const translations = {
     fearGreedExtremeGreed: "極度の貪欲",
     socialLinks: "ソーシャルリンク",
     settings: "設定",
+    favorites: "お気に入り",
+    favoritesAddresses: "アドレス",
+    favoritesTransactions: "トランザクション",
+    favoritesChannels: "チャネル",
+    favoritesInvoices: "インボイス",
+    favoritesLightning: "Lightning",
+    favoritesAdd: "追加",
+    favoritesRename: "名前を変更",
+    favoritesEdit: "編集",
+    favoritesDelete: "削除",
+    favoritesSave: "保存",
+    favoritesCancel: "キャンセル",
+    favoritesEmpty: "このカテゴリにお気に入りはありません。",
+    favoritesNameAddress: "お気に入りアドレス #{n}",
+    favoritesNameTransaction: "お気に入りトランザクション #{n}",
+    favoritesNameChannel: "お気に入りチャネル #{n}",
+    favoritesNameInvoice: "お気に入りインボイス #{n}",
+    favoritesNameLightning: "お気に入りLightningアドレス #{n}",
+    favoritesErrorEmpty: "値を入力してください。",
+    favoritesErrorInvalid: "この値はこのカテゴリに対応していません。",
+    favoritesErrorDuplicate: "このお気に入りはすでに保存されています。",
+    favoritesPlaceholderAddress: "アドレスまたは公開鍵",
+    favoritesPlaceholderTransaction: "トランザクションID",
+    favoritesPlaceholderChannel: "チャネルID",
+    favoritesPlaceholderInvoice: "BOLT11インボイス",
+    favoritesPlaceholderLightning: "name@domain",
     settingsPageSub: "言語、通貨、通知、このアプリについて",
     language: "言語",
     currency: "通貨",
@@ -1747,8 +1877,8 @@ function measureNetworkCardSize() {
   return { width, height };
 }
 
-function applySettingsPopupSize() {
-  const settings = document.getElementById("settingsView");
+function applySettingsPopupSize(target) {
+  const settings = target || document.getElementById("settingsView");
   if (!settings) return;
 
   const size = measureNetworkCardSize();
@@ -1794,6 +1924,9 @@ function openSettingsMenu() {
 
   if (typeof hideNotifyHistory === "function") {
     hideNotifyHistory();
+  }
+  if (typeof closeFavoritesMenu === "function") {
+    closeFavoritesMenu({ restoreFocus: false });
   }
   applySettingsPopupSize();
   overlay.hidden = false;
@@ -2077,6 +2210,11 @@ function initSettings() {
       return;
     }
 
+    if (typeof isFavoritesOpen === "function" && isFavoritesOpen()) {
+      closeFavoritesMenu();
+      return;
+    }
+
     if (isSettingsOpen()) {
       closeSettingsMenu();
     }
@@ -2084,6 +2222,9 @@ function initSettings() {
 
   window.addEventListener("resize", () => {
     if (isSettingsOpen()) applySettingsPopupSize();
+    if (typeof isFavoritesOpen === "function" && isFavoritesOpen()) {
+      applySettingsPopupSize(document.getElementById("favoritesView"));
+    }
   });
 
   bindI18nFitEvents();
@@ -2104,6 +2245,7 @@ window.hideAboutModal = hideAboutModal;
 window.setSettingsPanel = setSettingsPanel;
 window.getCurrentSettingsPanel = getCurrentSettingsPanel;
 window.openSettingsMenu = openSettingsMenu;
+window.applySettingsPopupSize = applySettingsPopupSize;
 window.closeSettingsMenu = closeSettingsMenu;
 window.isSettingsOpen = isSettingsOpen;
 window.fitI18nText = fitI18nText;

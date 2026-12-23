@@ -327,6 +327,9 @@ function showAppView(view) {
   if (typeof closeSettingsMenu === "function") {
     closeSettingsMenu({ restoreFocus: false });
   }
+  if (typeof closeFavoritesMenu === "function") {
+    closeFavoritesMenu({ restoreFocus: false });
+  }
 
   const next = view === "network" || view === "valuation" ? view : "check";
 

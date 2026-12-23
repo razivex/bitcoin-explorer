@@ -13,6 +13,14 @@ let favoriteWatchStarted = false;
 const favoriteAddressWatch = new Map();
 const favoriteTxWatch = new Map();
 
+const FAVORITE_NAME_KEYS = {
+  addresses: "favoritesNameAddress",
+  transactions: "favoritesNameTransaction",
+  channels: "favoritesNameChannel",
+  invoices: "favoritesNameInvoice",
+  lightningAddresses: "favoritesNameLightning",
+};
+
 function emptyFavoriteStore() {
   return {
     addresses: [],
@@ -20,6 +28,7 @@ function emptyFavoriteStore() {
     channels: [],
     invoices: [],
     lightningAddresses: [],
+    sequences: {},
   };
 }
 
@@ -42,7 +51,13 @@ function loadFavoriteStore() {
     for (const listName of Object.values(FAVORITE_LISTS)) {
       next[listName] = sanitizeFavoriteList(parsed?.[listName]);
     }
+    if (parsed?.sequences && typeof parsed.sequences === "object") {
+      next.sequences = { ...parsed.sequences };
+    }
     favoriteStore = next;
+    if (ensureFavoriteSequences(favoriteStore)) {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteStore));
+    }
   } catch (err) {
     console.error(err);
   }
@@ -56,6 +71,87 @@ function saveFavoriteStore(store) {
   } catch (err) {
     console.error(err);
   }
+  if (typeof renderFavoritesManager === "function") {
+    renderFavoritesManager();
+  }
+}
+
+function defaultFavoriteName(listName, seq) {
+  const key = FAVORITE_NAME_KEYS[listName];
+  if (key && typeof t === "function") return t(key, { n: seq });
+  return `Favorite #${seq}`;
+}
+
+function ensureFavoriteSequences(store) {
+  let changed = false;
+  if (!store.sequences || typeof store.sequences !== "object") {
+    store.sequences = {};
+    changed = true;
+  }
+
+  for (const listName of Object.values(FAVORITE_LISTS)) {
+    if (listName === "lightningAddresses") continue;
+    let next = Number(store.sequences[listName]);
+    if (!Number.isInteger(next) || next < 1) next = 1;
+
+    for (const item of store[listName]) {
+      const seq = Number(item.seq);
+      if (Number.isInteger(seq) && seq >= 1) {
+        if (!item.name) {
+          item.name = defaultFavoriteName(listName, seq);
+          changed = true;
+        }
+        if (seq >= next) next = seq + 1;
+        continue;
+      }
+      item.seq = next;
+      if (!item.name) item.name = defaultFavoriteName(listName, next);
+      next += 1;
+      changed = true;
+    }
+
+    if (store.sequences[listName] !== next) {
+      store.sequences[listName] = next;
+      changed = true;
+    }
+  }
+
+  let addressSeq = Number(store.sequences.addresses);
+  if (!Number.isInteger(addressSeq) || addressSeq < 1) addressSeq = 1;
+  const usedAddressSeqs = new Set(
+    store.addresses
+      .map((item) => Number(item.seq))
+      .filter((seq) => Number.isInteger(seq) && seq >= 1),
+  );
+  for (const item of store.lightningAddresses) {
+    const seq = Number(item.seq);
+    if (item.seqGroup === "addresses" && Number.isInteger(seq) && seq >= 1) {
+      usedAddressSeqs.add(seq);
+      if (seq >= addressSeq) addressSeq = seq + 1;
+      continue;
+    }
+    while (usedAddressSeqs.has(addressSeq)) addressSeq += 1;
+    item.seq = addressSeq;
+    item.seqGroup = "addresses";
+    if (!item.name) item.name = defaultFavoriteName("addresses", addressSeq);
+    usedAddressSeqs.add(addressSeq);
+    addressSeq += 1;
+    changed = true;
+  }
+  if (store.sequences.addresses !== addressSeq) {
+    store.sequences.addresses = addressSeq;
+    changed = true;
+  }
+
+  return changed;
+}
+
+function assignFavoriteIdentity(store, listName, entry) {
+  ensureFavoriteSequences(store);
+  const seq = Number(store.sequences[listName]) || 1;
+  entry.seq = seq;
+  entry.name = defaultFavoriteName(listName, seq);
+  store.sequences[listName] = seq + 1;
 }
 
 function isStoredFavorite(listName, id) {
@@ -429,6 +525,9 @@ function toggleCurrentFavorite(kind) {
     if (kind === "address") favoriteAddressWatch.delete(entry.id);
     if (kind === "transaction") favoriteTxWatch.delete(entry.id);
   } else {
+    const sequenceList = kind === "lightningAddress" ? "addresses" : listName;
+    assignFavoriteIdentity(store, sequenceList, entry);
+    if (kind === "lightningAddress") entry.seqGroup = "addresses";
     list.push(entry);
   }
   saveFavoriteStore(store);
@@ -441,6 +540,293 @@ function toggleCurrentFavorite(kind) {
   }
 }
 
+function escapeFavoriteText(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function favoriteDisplayValue(kind, item) {
+  if (kind === "address") return item.displayValue || item.id;
+  return item.id;
+}
+
+let favoritesPanelKind = "address";
+let favoritesEditor = null;
+
+function isFavoritesOpen() {
+  const overlay = document.getElementById("favoritesOverlay");
+  return Boolean(overlay && !overlay.hidden);
+}
+
+function setFavoritesFormError(message) {
+  const error = document.getElementById("favoritesFormError");
+  if (!error) return;
+  if (!message) {
+    error.hidden = true;
+    error.textContent = "";
+    return;
+  }
+  error.hidden = false;
+  error.textContent = message;
+}
+
+function updateFavoritesToggleState(open) {
+  const button = document.getElementById("favoritesToggleBtn");
+  if (!button) return;
+  button.classList.toggle("is-active", open);
+  button.setAttribute("aria-pressed", String(open));
+  button.setAttribute("aria-expanded", String(open));
+}
+
+function favoritePanelEntries(store, panel) {
+  if (panel === "address") {
+    return [
+      ...store.addresses.map((item) => ({ item, kind: "address" })),
+      ...store.lightningAddresses.map((item) => ({
+        item,
+        kind: "lightningAddress",
+      })),
+    ].sort((a, b) => Number(a.item.seq) - Number(b.item.seq));
+  }
+  const listName = FAVORITE_LISTS[panel];
+  return (store[listName] || []).map((item) => ({ item, kind: panel }));
+}
+
+function favoritePanelCount(store, panel) {
+  if (panel === "address") {
+    return store.addresses.length + store.lightningAddresses.length;
+  }
+  return store[FAVORITE_LISTS[panel]]?.length || 0;
+}
+
+function findFavoriteEntry(store, kind, id) {
+  const listName = FAVORITE_LISTS[kind];
+  const list = store[listName] || [];
+  const index = list.findIndex((entry) => entry.id === id);
+  return { list, index, item: index >= 0 ? list[index] : null };
+}
+
+function renderFavoritesManager() {
+  const listEl = document.getElementById("favoritesList");
+  if (!listEl) return;
+
+  const store = loadFavoriteStore();
+  document.querySelectorAll("[data-favorites-count]").forEach((node) => {
+    const panel = node.getAttribute("data-favorites-count");
+    node.textContent = String(favoritePanelCount(store, panel));
+  });
+
+  document.querySelectorAll("[data-favorites-panel]").forEach((button) => {
+    const active = button.getAttribute("data-favorites-panel") === favoritesPanelKind;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+
+  const entries = favoritePanelEntries(store, favoritesPanelKind);
+  if (entries.length === 0) {
+    listEl.innerHTML = `<li class="favorites-empty">${escapeFavoriteText(t("favoritesEmpty"))}</li>`;
+    return;
+  }
+
+  listEl.innerHTML = entries
+    .map(({ item, kind }) => {
+      const value = favoriteDisplayValue(kind, item);
+      const shortValue =
+        typeof truncateMiddle === "function" ? truncateMiddle(value, 28) : value;
+      const editing =
+        favoritesEditor &&
+        favoritesEditor.id === item.id &&
+        favoritesEditor.kind === kind;
+      const nameHtml = editing
+        ? `<form class="favorites-item__editor" data-editor="rename">
+              <input type="text" value="${escapeFavoriteText(item.name || "")}" data-favorites-editor-input aria-label="${escapeFavoriteText(t("favoritesRename"))}" />
+              <button class="favorites-item__action" type="submit">${escapeFavoriteText(t("favoritesSave"))}</button>
+              <button class="favorites-item__action" type="button" data-favorites-cancel>${escapeFavoriteText(t("favoritesCancel"))}</button>
+            </form>`
+        : `<div class="favorites-item__name">${escapeFavoriteText(item.name || "")}</div>`;
+      return `<li class="favorites-item" data-favorite-id="${escapeFavoriteText(item.id)}" data-favorite-kind="${escapeFavoriteText(kind)}">
+        <div class="favorites-item__main">
+          <div class="favorites-item__title">${nameHtml}</div>
+          <button class="favorites-item__value" type="button" data-favorites-open title="${escapeFavoriteText(value)}">${escapeFavoriteText(shortValue)}</button>
+        </div>
+        <div class="favorites-item__actions">
+          <button class="favorites-item__action" type="button" data-favorites-rename>${escapeFavoriteText(t("favoritesRename"))}</button>
+          <button class="favorites-item__action favorites-item__action--danger" type="button" data-favorites-delete>${escapeFavoriteText(t("favoritesDelete"))}</button>
+        </div>
+      </li>`;
+    })
+    .join("");
+
+  if (favoritesEditor) {
+    const editorInput = listEl.querySelector("[data-favorites-editor-input]");
+    editorInput?.focus();
+    editorInput?.select();
+  }
+}
+
+function renameFavorite(kind, id, name) {
+  const trimmed = String(name || "").trim();
+  if (!trimmed) {
+    setFavoritesFormError(t("favoritesErrorEmpty"));
+    return;
+  }
+  const store = loadFavoriteStore();
+  const found = findFavoriteEntry(store, kind, id);
+  if (!found.item) return;
+  found.item.name = trimmed;
+  favoritesEditor = null;
+  setFavoritesFormError("");
+  saveFavoriteStore(store);
+}
+
+function deleteFavorite(kind, id) {
+  const store = loadFavoriteStore();
+  const found = findFavoriteEntry(store, kind, id);
+  if (!found.item) return;
+  found.list.splice(found.index, 1);
+  if (kind === "address") favoriteAddressWatch.delete(id);
+  if (kind === "transaction") favoriteTxWatch.delete(id);
+  if (favoritesEditor?.id === id && favoritesEditor?.kind === kind) {
+    favoritesEditor = null;
+  }
+  setFavoritesFormError("");
+  saveFavoriteStore(store);
+  updateFavoriteMenus();
+  if (typeof syncFavoriteSubscriptions === "function") {
+    syncFavoriteSubscriptions();
+  }
+}
+
+function closeFavoritesMenu(options = {}) {
+  const overlay = document.getElementById("favoritesOverlay");
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+  document.body.classList.remove("settings-open");
+  updateFavoritesToggleState(false);
+  favoritesEditor = null;
+  setFavoritesFormError("");
+  if (options.restoreFocus !== false) {
+    document.getElementById("favoritesToggleBtn")?.focus();
+  }
+}
+
+function openFavoritesMenu() {
+  const overlay = document.getElementById("favoritesOverlay");
+  if (!overlay) return;
+  if (typeof hideNotifyHistory === "function") hideNotifyHistory();
+  if (typeof closeSettingsMenu === "function") {
+    closeSettingsMenu({ restoreFocus: false });
+  }
+  if (typeof applySettingsPopupSize === "function") {
+    applySettingsPopupSize(document.getElementById("favoritesView"));
+  }
+  overlay.hidden = false;
+  document.body.classList.add("settings-open");
+  updateFavoritesToggleState(true);
+  renderFavoritesManager();
+  document.getElementById("favoritesView")?.focus();
+}
+
+function initFavoritesManager() {
+  const overlay = document.getElementById("favoritesOverlay");
+  const view = document.getElementById("favoritesView");
+  const button = document.getElementById("favoritesToggleBtn");
+  const list = document.getElementById("favoritesList");
+  if (!overlay || !button) return;
+
+  button.addEventListener("click", () => {
+    if (isFavoritesOpen()) {
+      closeFavoritesMenu();
+      return;
+    }
+    openFavoritesMenu();
+  });
+
+  document.getElementById("favoritesCloseBtn")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeFavoritesMenu();
+  });
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) closeFavoritesMenu();
+  });
+
+  view?.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+
+  overlay.querySelectorAll("[data-favorites-panel]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      favoritesPanelKind = tab.getAttribute("data-favorites-panel") || "address";
+      favoritesEditor = null;
+      setFavoritesFormError("");
+      renderFavoritesManager();
+    });
+  });
+
+  list?.addEventListener("click", (event) => {
+    const row = event.target.closest?.("[data-favorite-id]");
+    if (!row) return;
+    const id = row.getAttribute("data-favorite-id");
+    const kind = row.getAttribute("data-favorite-kind");
+    if (event.target.closest("[data-favorites-cancel]")) {
+      favoritesEditor = null;
+      setFavoritesFormError("");
+      renderFavoritesManager();
+      return;
+    }
+    if (event.target.closest("[data-favorites-rename]")) {
+      if (favoritesEditor?.id === id && favoritesEditor?.kind === kind) return;
+      favoritesEditor = { id, kind, action: "rename" };
+      setFavoritesFormError("");
+      renderFavoritesManager();
+      return;
+    }
+    if (event.target.closest("[data-favorites-delete]")) {
+      deleteFavorite(kind, id);
+      return;
+    }
+    const openButton = event.target.closest("[data-favorites-open]");
+    if (openButton && typeof navigateToSearch === "function") {
+      const store = loadFavoriteStore();
+      const found = findFavoriteEntry(store, kind, id);
+      if (!found.item) return;
+      closeFavoritesMenu({ restoreFocus: false });
+      navigateToSearch(favoriteDisplayValue(kind, found.item));
+    }
+  });
+
+  list?.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!event.target.closest?.("[data-favorites-editor-input]")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    favoritesEditor = null;
+    setFavoritesFormError("");
+    renderFavoritesManager();
+  });
+
+  list?.addEventListener("submit", (event) => {
+    const formEl = event.target.closest?.("[data-editor]");
+    const row = event.target.closest?.("[data-favorite-id]");
+    if (!formEl || !row) return;
+    event.preventDefault();
+    const id = row.getAttribute("data-favorite-id");
+    const kind = row.getAttribute("data-favorite-kind");
+    const value = formEl.querySelector("[data-favorites-editor-input]")?.value;
+    renameFavorite(kind, id, value);
+  });
+
+  if (typeof onLanguageChange === "function") {
+    onLanguageChange(() => {
+      if (isFavoritesOpen()) renderFavoritesManager();
+    });
+  }
+}
+
 window.getFavoriteWatchTargets = getFavoriteWatchTargets;
 window.updateFavoriteMenus = updateFavoriteMenus;
 window.toggleCurrentFavorite = toggleCurrentFavorite;
@@ -448,5 +834,10 @@ window.startFavoriteNotificationWatch = startFavoriteNotificationWatch;
 window.refreshFavoriteAddressByValue = refreshFavoriteAddressByValue;
 window.refreshFavoriteByScript = refreshFavoriteByScript;
 window.refreshFavoriteTransactionById = refreshFavoriteTransactionById;
+window.openFavoritesMenu = openFavoritesMenu;
+window.closeFavoritesMenu = closeFavoritesMenu;
+window.isFavoritesOpen = isFavoritesOpen;
+window.renderFavoritesManager = renderFavoritesManager;
 
 updateFavoriteMenus();
+initFavoritesManager();
