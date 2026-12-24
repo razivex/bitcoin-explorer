@@ -553,8 +553,35 @@ function favoriteDisplayValue(kind, item) {
   return item.id;
 }
 
+const FAVORITE_PANELS = ["address", "transaction", "channel", "invoice"];
+
 let favoritesPanelKind = "address";
 let favoritesEditor = null;
+
+function favoriteTotalCount(store) {
+  return FAVORITE_PANELS.reduce(
+    (total, panel) => total + favoritePanelCount(store, panel),
+    0,
+  );
+}
+
+function ensureVisibleFavoritePanel(store) {
+  if (favoritePanelCount(store, favoritesPanelKind) > 0) return;
+  const next = FAVORITE_PANELS.find((panel) => favoritePanelCount(store, panel) > 0);
+  if (!next) return;
+  favoritesPanelKind = next;
+  favoritesEditor = null;
+  setFavoritesFormError("");
+}
+
+function updateFavoritesToggleVisibility(store = loadFavoriteStore()) {
+  const button = document.getElementById("favoritesToggleBtn");
+  const hasFavorites = favoriteTotalCount(store) > 0;
+  if (button) button.hidden = !hasFavorites;
+  if (!hasFavorites && isFavoritesOpen()) {
+    closeFavoritesMenu({ restoreFocus: false });
+  }
+}
 
 function isFavoritesOpen() {
   const overlay = document.getElementById("favoritesOverlay");
@@ -611,16 +638,19 @@ function findFavoriteEntry(store, kind, id) {
 
 function renderFavoritesManager() {
   const listEl = document.getElementById("favoritesList");
+  const store = loadFavoriteStore();
+  ensureVisibleFavoritePanel(store);
+  updateFavoritesToggleVisibility(store);
   if (!listEl) return;
 
-  const store = loadFavoriteStore();
-  document.querySelectorAll("[data-favorites-count]").forEach((node) => {
-    const panel = node.getAttribute("data-favorites-count");
-    node.textContent = String(favoritePanelCount(store, panel));
-  });
-
   document.querySelectorAll("[data-favorites-panel]").forEach((button) => {
-    const active = button.getAttribute("data-favorites-panel") === favoritesPanelKind;
+    const panel = button.getAttribute("data-favorites-panel");
+    const count = favoritePanelCount(store, panel);
+    const countNode = button.querySelector("[data-favorites-count]");
+    if (countNode) countNode.textContent = String(count);
+    const visible = count > 0;
+    button.hidden = !visible;
+    const active = visible && panel === favoritesPanelKind;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
   });
@@ -716,6 +746,11 @@ function closeFavoritesMenu(options = {}) {
 function openFavoritesMenu() {
   const overlay = document.getElementById("favoritesOverlay");
   if (!overlay) return;
+  const store = loadFavoriteStore();
+  if (favoriteTotalCount(store) === 0) {
+    updateFavoritesToggleVisibility(store);
+    return;
+  }
   if (typeof hideNotifyHistory === "function") hideNotifyHistory();
   if (typeof closeSettingsMenu === "function") {
     closeSettingsMenu({ restoreFocus: false });
@@ -840,4 +875,5 @@ window.isFavoritesOpen = isFavoritesOpen;
 window.renderFavoritesManager = renderFavoritesManager;
 
 updateFavoriteMenus();
+updateFavoritesToggleVisibility();
 initFavoritesManager();

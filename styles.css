@@ -176,6 +176,10 @@ body {
   gap: 8px;
 }
 
+#favoritesToggleBtn[hidden] {
+  display: none;
+}
+
 .settings-toggle {
   position: relative;
   display: flex;
@@ -330,6 +334,10 @@ body.settings-open {
   border-right: 1px solid #2d3a4d;
   background: rgba(11, 16, 22, 0.55);
   overflow: hidden;
+}
+
+.settings-menu__nav-item[hidden] {
+  display: none;
 }
 
 .settings-menu__nav-item {
@@ -867,6 +875,10 @@ body.settings-open {
 
 .notify-history {
   position: relative;
+}
+
+.notify-history[hidden] {
+  display: none;
 }
 
 .notify-history__btn {

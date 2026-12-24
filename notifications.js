@@ -146,14 +146,16 @@ async function setNotificationMode(type, mode) {
     if (!granted) {
       notifyPrefs = { ...notifyPrefs, [type]: "off" };
       saveNotificationPrefs(notifyPrefs);
+      syncNotifyHistoryAvailability();
       return "off";
     }
   }
 
   notifyPrefs = { ...notifyPrefs, [type]: mode };
   saveNotificationPrefs(notifyPrefs);
+  syncNotifyHistoryAvailability();
 
-  if (previous === "off" && mode !== "off") {
+  if (previous === "off" && getNotificationMode(type) !== "off") {
     showAppNotification({
       title: t("notifyTestTitle"),
       body: t("notifyTestBody"),
@@ -259,6 +261,18 @@ function updateNotifyBadge(count) {
   const text = shown > 0 ? `${label} (${shown})` : label;
   button.setAttribute("aria-label", text);
   button.title = text;
+}
+
+function syncNotifyHistoryAvailability() {
+  const enabled = anyNotificationEnabled();
+  if (!enabled) {
+    if (loadNotifyLog().length) saveNotifyLog([]);
+    hideNotifyHistory();
+  }
+  const root = document.querySelector(".notify-history");
+  if (root) root.hidden = !enabled;
+  if (enabled) renderNotifyHistory();
+  else updateNotifyBadge(0);
 }
 
 function renderNotifyHistory() {
@@ -599,6 +613,8 @@ function updateNotificationsUi() {
     );
     if (label) option.setAttribute("aria-label", `${label}: ${modeLabel}`);
   });
+
+  syncNotifyHistoryAvailability();
 }
 
 notifyPrefs = loadNotificationPrefs();
